@@ -104,6 +104,71 @@ Enforce 4 phases before any execution: ① receipt confirmation → ② plan pre
 - HSコード: **非稼働モックは 9023.00**（実演・展示用モデル）。
   稼働する電子機器の 8543.70 とは区別
 
+### 映像制作 — Navigation 篇（2026-12-27 Timへ送付・確定）
+
+Honesty は V10 で完成。Pedestrian は日本の観客に伝わらず**シナリオごと作り直し**、
+新作「**Navigation**」として再構成。**既存フッテージを流用し、VOとUIのみ差し替え**。
+
+**確定スクリプト（英語）**
+
+```
+DRIVER:   I want to go to that cafe I found last week.
+PYRENEE:  Hmm... You mean White Dog Cafe?
+DRIVER:   Yeah, that's the one.
+PYRENEE:  Alright, setting your destination. We'll be there in about
+          fifteen minutes. Take a right at the next intersection.
+DRIVER:   Got it. ...Huh? Isn't that Catherine getting into the black
+          car? No... maybe not. ...No, that's gotta be Catherine.
+PYRENEE:  Hold! Person to your right!
+          （急ブレーキ。歩行者が横断）
+DRIVER:   Whoa... that was close... I got distracted by Catherine...
+PYRENEE:  Catherine's car is shocking pink, isn't it?
+DRIVER:   Oh... yeah, it is.
+
+          PYRENEE. EXTRA EYES EVERY DRIVE.
+```
+
+**確定スクリプト（日本語字幕）**
+
+```
+運転手：   先週見つけた、あのカフェ行きたいな
+PYRENEE： White Dog Cafeのこと？
+運転手：   そうそう、それ
+PYRENEE： じゃあ、目的地にセットするね／15分ぐらいで着くよ／次の交差点を右ね
+運転手：   オッケー／あれ？あの黒い車に乗ろうとしてるの、キャサリンじゃない？
+　　　　　 いや、違うか？……いや、やっぱキャサリンか？
+PYRENEE： 待って！右から人！
+          （急ブレーキ。歩行者が横断）
+運転手：   あぶな……キャサリンに気を取られてた……
+PYRENEE： でもキャサリンの車、ショッキングピンクだったじゃん
+運転手：   あ……そうだった……
+```
+
+**英語の言い回しの決定理由（添削の経緯）**
+
+- `We'll be there`（You'll ではなく）… AIを「車の機能」でなく**同乗する相棒**にする
+- `Hmm... You mean 〜?` … 一拍考えてから思い出す＝記憶している相棒
+- `Hold! Person to your right!` … Honesty の `Hold! Truck to your left!` と**統一**
+- `I got distracted by〜`（looking at ではなく）… 「気を取られた」＝製品価値に直結
+- `..., isn't it?` → `Oh... yeah, it is.` … 付加疑問で受け、会話として噛み合わせる
+- `that's gotta be Catherine` … 「やっぱキャサリンか？」の半信半疑を表現
+- カフェ名は `White Dog Cafe`。⚠️ `Whitey`（白人への蔑称）や `Doggy`（犬関連業と誤読）は不可
+
+**Timへの依頼内容（2026-12-27送付）**
+
+- 英語はあくまで提案。**意味を変えずネイティブらしく**Danielが添削
+- トーン指定：**Pyreneeは長い付き合いの相棒であって機械ではない**
+- 声は**同じ声優**を継続。収録は**1月初旬**（Danielの長編映画の仕上げ後）
+- 車載ナビ画面（ダッシュボード中央）を **Honestyと同じPyreneeアプリ画面**に差し替え
+- **右折後をカットし全体40秒**へ。**音楽の入りと終わりは維持**し、間でカット
+- 費用：旧見積り $750（コンセプト込み）→ 脚本自社化＋編集追加で**再見積り依頼中**
+- 字幕タイミング参考映像を添付（三野＋笹瀬が作成）。
+  ⚠️ **文言はPDFが正／映像内の英語字幕は旧版なので無視**と明記済み
+
+**Pyrenee側の宿題**
+
+- 1月初旬までに**ナビ（アプリ）画面素材を再現できるか確認**
+
 ### 過去経緯 — 映像制作
 
 - **Rising Act Films** (Tim Moore + Daniel Stine): 5/13 MTG完了。
