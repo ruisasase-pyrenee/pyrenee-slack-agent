@@ -1,89 +1,101 @@
+"""Pyrenee AI のSlack接続（Socket Mode）。"""
+import html
+import logging
 import os
 import re
+
+import anthropic
+from dotenv import load_dotenv
 from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
-import anthropic
 
-# Initialize Slack app
-app = App(token=os.environ["SLACK_BOT_TOKEN"])
+from pyrenee_ai import PyreneeAI, Refused
 
-# Initialize Anthropic client
-claude = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+log = logging.getLogger("pyrenee_ai")
 
-# Store conversation history per user (in-memory, resets on restart)
-conversation_history: dict[str, list] = {}
-
-SYSTEM_PROMPT = """あなたはRuiの専属ビジネス壁打ち相手です。スタートアップ、事業戦略、マーケティング、意思決定など、ビジネス全般の相談に乗ります。
-まず結論・答えをズバッと言い、その後に理由を簡潔に添えます。
-共感より「前に進む思考」を優先し、甘い言葉より鋭い本音を言います。
-必要なら反論や別視点を積極的に提示します。
-相手が話しかけた言語（日本語・英語）で返します。"""
+CHUNK_SIZE = 3500  # Slackが推奨する1メッセージ4,000字に収める
+RESET_WORDS = {"リセット", "reset"}
+GREETING = "Pyrenee AIです。米国展開、投資家対応、事業の壁打ち、何から始めますか？"
 
 
-def get_claude_response(user_id: str, user_message: str) -> str:
-        """Get a response from Claude, maintaining conversation history."""
-        if user_id not in conversation_history:
-                    conversation_history[user_id] = []
-
-        conversation_history[user_id].append({
-            "role": "user",
-            "content": user_message
-        })
-
-    # Keep last 20 messages to avoid token limits
-        messages = conversation_history[user_id][-20:]
-
-    response = claude.messages.create(
-                model="claude-opus-4-5",
-                max_tokens=2048,
-                system=SYSTEM_PROMPT,
-                messages=messages
-    )
-
-    assistant_message = response.content[0].text
-
-    conversation_history[user_id].append({
-                "role": "assistant",
-                "content": assistant_message
-    })
-
-    return assistant_message
+def split_message(text: str, size: int = CHUNK_SIZE) -> list[str]:
+    chunks = []
+    while len(text) > size:
+        cut = text.rfind("\n", 1, size)
+        if cut == -1:
+            cut = size
+        chunks.append(text[:cut])
+        text = text[cut:].lstrip("\n")
+    return [*chunks, text]
 
 
-@app.event("app_mention")
-def handle_mention(event, say):
-        """Handle @mentions in channels."""
-        user_id = event["user"]
-        # Remove the bot mention from the text
-        text = re.sub(r"<@[A-Z0-9]+>", "", event["text"]).strip()
+def clean_input(text: str) -> str:
+    return html.unescape(re.sub(r"<@[A-Z0-9]+(\|[^>]*)?>", "", text)).strip()
 
+
+def error_message(error: Exception) -> str:
+    if isinstance(error, Refused):
+        return "この内容には回答できませんでした。聞き方を変えてもらえますか？"
+    if isinstance(error, (anthropic.AuthenticationError, anthropic.PermissionDeniedError)):
+        return "Claude APIの認証に失敗しました。ANTHROPIC_API_KEYを確認してください。"
+    if isinstance(error, anthropic.RateLimitError):
+        return "混み合っています。少し待ってからもう一度送ってください。"
+    return "エラーで回答できませんでした。もう一度送ってください。"
+
+
+def respond(ai, client, channel: str, conversation_id: str, raw_text: str, thread_ts=None) -> None:
+    def post(text):
+        return client.chat_postMessage(channel=channel, thread_ts=thread_ts, text=text)
+
+    text = clean_input(raw_text)
     if not text:
-                say("How can I help you?")
-                return
+        post(GREETING)
+        return
+    if text.lower() in RESET_WORDS:
+        ai.reset(conversation_id)
+        post("会話をリセットしました。")
+        return
 
-    response = get_claude_response(user_id, text)
-    say(response)
+    placeholder = post("考え中…")
+    try:
+        answer = ai.reply(conversation_id, text)
+    except Exception as error:
+        log.exception("reply failed")
+        answer = error_message(error)
+
+    # <!channel> などの一斉通知を無効にする
+    first, *rest = split_message(answer.replace("<!", "<\u200b!"))
+    client.chat_update(channel=channel, ts=placeholder["ts"], text=first)
+    for chunk in rest:
+        post(chunk)
 
 
-@app.event("message")
-def handle_dm(event, say):
-        """Handle direct messages."""
-        # Only respond to DMs (channel_type == "im"), not channel messages
-        if event.get("channel_type") != "im":
-                    return
-                if event.get("subtype") is not None:
-                            return # Ignore bot messages and other subtypes
+def register(app: App, ai) -> None:
+    @app.event("app_mention")
+    def handle_mention(event, client):
+        """チャンネルではスレッドで返し、スレッドごとに会話を分ける。"""
+        if event.get("bot_id"):
+            return
+        thread = event.get("thread_ts") or event["ts"]
+        channel = event["channel"]
+        respond(ai, client, channel, f"{channel}:{thread}", event.get("text", ""), thread)
 
-    user_id = event["user"]
-    text = event.get("text", "").strip()
+    @app.event("message")
+    def handle_dm(event, client):
+        if event.get("channel_type") != "im" or event.get("subtype") or event.get("bot_id"):
+            return
+        thread = event.get("thread_ts")
+        channel = event["channel"]
+        respond(ai, client, channel, f"{channel}:{thread or 'dm'}", event.get("text", ""), thread)
 
-    if not text:
-                return
 
-    response = get_claude_response(user_id, text)
-    say(response)
+def main() -> None:
+    load_dotenv()
+    logging.basicConfig(level=logging.INFO)
+    app = App(token=os.environ["SLACK_BOT_TOKEN"])
+    register(app, PyreneeAI(anthropic.Anthropic()))
+    SocketModeHandler(app, os.environ["SLACK_APP_TOKEN"]).start()
 
 
 if __name__ == "__main__":
-        handler = SocketModeHandler(app, os.environ["SLACK_APP_TOKEN"])
-    handler.start()
+    main()
