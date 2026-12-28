@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>はじめての自動売買</title>
+<meta name="claude:search" content="オリジナルキャラクター「ミチ」が日本語の音声ナレーションで案内する、自動売買のやさしい入門アニメーション。約3分45秒・9シーン。100万円を2倍にするのに何年で何パーセント必要か、損が戻りにくい理由、4つの歯止め、自動で買う注文と確認する注文の線引き、止まる条件を、専門用語なしで順に説明します。再生ボタンで音声と映像が同時に進む解説ページです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: narrated scene stage with a guide character; audio drives the clock. */
+:root{
+  --ink:#141a24; --ink-2:#44506a; --ink-3:#7b89a3;
+  --paper:#f4f3ee; --panel:#ffffff; --line:#d8dbe2;
+  --accent:#c2601f; --accent-soft:#f3e3d4;
+  --gain:#1f7a4d; --loss:#b0362f; --warn:#a8781a; --grid:#e4e5e8;
+  --skin:#f6d2b4; --skin-sh:#e4b592; --hair:#1d4f52; --hair-hi:#2a6e72;
+  --coat:#5d6b45; --coat-sh:#4a5637; --scarf:#d4682a; --glass:#b8dce6;
+  --shadow:0 1px 2px rgba(20,26,36,.06),0 8px 24px rgba(20,26,36,.06);
+  --font-d:"Noto Sans JP",system-ui,sans-serif;
+  --font-m:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#e9ecf2; --ink-2:#a3adc2; --ink-3:#6d788f;
+  --paper:#10141c; --panel:#171d28; --line:#2a3242;
+  --accent:#e8903f; --accent-soft:#3a2a1a;
+  --gain:#46b57f; --loss:#e0685e; --warn:#d6a845; --grid:#232a38;
+  --skin:#e8c3a3; --skin-sh:#cea684; --hair:#2a6a6e; --hair-hi:#3d8a8f;
+  --coat:#6e7d53; --coat-sh:#56623f; --scarf:#e07c3a; --glass:#7fb6c4;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --ink:#e9ecf2; --ink-2:#a3adc2; --ink-3:#6d788f;
+  --paper:#10141c; --panel:#171d28; --line:#2a3242;
+  --accent:#e8903f; --accent-soft:#3a2a1a;
+  --gain:#46b57f; --loss:#e0685e; --warn:#d6a845; --grid:#232a38;
+  --skin:#e8c3a3; --skin-sh:#cea684; --hair:#2a6a6e; --hair-hi:#3d8a8f;
+  --coat:#6e7d53; --coat-sh:#56623f; --scarf:#e07c3a; --glass:#7fb6c4;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+  color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-d);
+  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+.wrap{flex:1;display:flex;flex-direction:column;min-height:0;max-width:1000px;width:100%;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:baseline;gap:13px;flex-wrap:wrap;padding:15px 2px 10px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;font-weight:900;margin:0;text-wrap:balance}
+.sub{font-size:12px;color:var(--ink-3);font-family:var(--font-m)}
+
+.stage{flex:1;position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 0;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.scrim{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 56% 48% at 50% 47%, var(--paper) 0%, transparent 74%)}
+.scene{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:18px;opacity:0;visibility:hidden;transition:opacity .4s ease}
+.scene.on{opacity:1;visibility:visible}
+.eyebrow{font-family:var(--font-m);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.headline{font-weight:900;font-size:clamp(22px,5vw,36px);line-height:1.32;text-align:center;margin:0;text-wrap:balance;max-width:17em}
+.big{font-family:var(--font-m);font-weight:600;font-variant-numeric:tabular-nums;font-size:clamp(34px,9vw,70px);line-height:1;color:var(--accent)}
+
+.goal{display:flex;align-items:center;gap:clamp(14px,4vw,38px);flex-wrap:wrap;justify-content:center}
+.amt{font-family:var(--font-m);font-weight:600;font-variant-numeric:tabular-nums;line-height:1;text-align:center}
+.amt .v{font-size:clamp(28px,7vw,54px);display:block}
+.amt .k{font-size:11px;letter-spacing:.12em;color:var(--ink-3);margin-top:9px;display:block}
+.amt.to .v{color:var(--accent)}
+.arrow{width:clamp(44px,9vw,86px);height:2px;background:var(--line);position:relative}
+.arrow::after{content:"";position:absolute;right:-1px;top:-4px;border-left:9px solid var(--line);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.arrow i{position:absolute;left:0;top:0;height:100%;background:var(--accent);width:calc(var(--p,0)*100%)}
+
+.rows{display:flex;flex-direction:column;gap:11px;width:100%;max-width:560px}
+.row{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:14px;background:var(--panel);
+  border:1px solid var(--line);border-left:4px solid var(--line);border-radius:9px;padding:14px 17px;box-shadow:var(--shadow);
+  opacity:.3;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease}
+.row.lit{opacity:1;transform:none}
+.row .y{font-family:var(--font-m);font-size:19px;font-weight:600}
+.row .d{font-size:13px;color:var(--ink-2);line-height:1.5}
+.row .r{font-family:var(--font-m);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.row.ok{border-left-color:var(--gain)} .row.ok .r{color:var(--gain)}
+.row.mid{border-left-color:var(--warn)} .row.mid .r{color:var(--warn)}
+.row.bad{border-left-color:var(--loss)} .row.bad .r{color:var(--loss)}
+
+.dd{display:flex;align-items:flex-end;gap:clamp(12px,4vw,34px);height:175px}
+.dd .col{width:clamp(60px,14vw,98px);display:flex;flex-direction:column;align-items:center;gap:9px;height:100%;justify-content:flex-end}
+.dd .stack{width:100%;border-radius:4px 4px 0 0;height:calc(var(--h,0)*1px);background:var(--ink-2)}
+.dd .col.red .stack{background:var(--loss)} .dd .col.green .stack{background:var(--gain)}
+.dd .cap{font-family:var(--font-m);font-size:12px;color:var(--ink-3);text-align:center;line-height:1.4}
+.dd .cap b{display:block;color:var(--ink);font-size:14px}
+
+.cards{display:flex;gap:11px;flex-wrap:wrap;justify-content:center;max-width:760px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px 19px;box-shadow:var(--shadow);
+  text-align:center;min-width:140px;opacity:.3;transform:translateY(7px);transition:opacity .4s ease,transform .4s ease}
+.card.lit{opacity:1;transform:none}
+.card .n{font-family:var(--font-m);font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.08em}
+.card .t{font-size:14.5px;font-weight:700;margin-top:5px}
+.card .s{font-size:12px;color:var(--ink-3);margin-top:3px;line-height:1.5}
+.card.red{border-top:3px solid var(--loss)} .card.red .n{color:var(--loss)}
+
+.fork{display:flex;gap:clamp(11px,3vw,20px);flex-wrap:wrap;justify-content:center;width:100%;max-width:660px}
+.lane{flex:1 1 250px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:17px;
+  box-shadow:var(--shadow);opacity:.3;transform:translateY(8px);transition:opacity .4s ease,transform .4s ease}
+.lane.lit{opacity:1;transform:none}
+.lane h3{margin:0 0 5px;font-size:16px;font-weight:700}
+.lane p{margin:0;font-size:13px;line-height:1.6;color:var(--ink-2)}
+.lane.a{border-top:3px solid var(--gain)} .lane.a h3{color:var(--gain)}
+.lane.b{border-top:3px solid var(--warn)} .lane.b h3{color:var(--warn)}
+
+.narr{border-top:1px solid var(--line);padding:10px 2px 8px;display:flex;align-items:center;gap:12px;min-height:116px}
+.guide{flex:0 0 auto;width:100px;height:108px}
+.guide svg{width:100%;height:100%;display:block;overflow:visible}
+.bob{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.eyes{animation:blink 5.2s infinite;transform-origin:100px 74px}
+@keyframes blink{0%,95.5%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}98.5%{transform:scaleY(1)}}
+#mouth{transform-origin:100px 95px;transition:transform .18s ease}
+.talking #mouth{animation:talk .25s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(.6)}to{transform:scaleY(1.2)}}
+#armL,#armR{transition:transform .5s cubic-bezier(.34,1.3,.5,1)}
+#armL{transform-origin:72px 140px} #armR{transform-origin:128px 140px}
+.brow{transition:transform .3s ease}
+#browL{transform-origin:86px 58px} #browR{transform-origin:114px 58px}
+.x-happy #browL,.x-happy #browR,.x-proud #browL,.x-proud #browR{transform:translateY(-2px)}
+.x-think #browL{transform:translateY(-4px) rotate(-11deg)} .x-think #browR{transform:rotate(5deg)}
+.x-alarm #browL{transform:translateY(-5px) rotate(13deg)} .x-alarm #browR{transform:translateY(-5px) rotate(-13deg)}
+.x-stop #browL{transform:rotate(-16deg)} .x-stop #browR{transform:rotate(16deg)}
+.m-smile,.m-flat,.m-grin,.m-o{display:none}
+.x-happy .m-smile,.x-calm .m-smile{display:block}
+.x-think .m-flat,.x-stop .m-flat{display:block}
+.x-alarm .m-o{display:block}
+.x-proud .m-grin{display:block}
+.pupil{transition:transform .4s ease}
+.x-think .pupil{transform:translate(3px,-2px)}
+
+.bubble{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 17px;
+  box-shadow:var(--shadow);position:relative}
+.bubble::before,.bubble::after{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border-style:solid}
+.bubble::before{border-width:8px 9px 8px 0;border-color:transparent var(--line) transparent transparent}
+.bubble::after{left:-8px;border-width:8px 9px 8px 0;border-color:transparent var(--panel) transparent transparent}
+.who{font-family:var(--font-m);font-size:10.5px;letter-spacing:.1em;color:var(--accent);font-weight:600;margin-bottom:3px}
+.bubble p{margin:0;font-size:clamp(14px,2.4vw,17px);line-height:1.72;text-wrap:pretty}
+.bubble p b{color:var(--accent);font-weight:700}
+
+.bar-prog{height:3px;background:var(--grid);border-radius:2px;overflow:hidden}
+.bar-prog i{display:block;height:100%;background:var(--accent);width:0}
+.transport{display:flex;align-items:center;gap:11px;padding:9px 2px 13px}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.pp{width:42px;height:42px;border-radius:50%;border:1px solid var(--accent);background:var(--accent);display:grid;place-items:center;flex:0 0 auto;box-shadow:var(--shadow)}
+.pp svg{width:15px;height:15px;fill:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pp svg{fill:#15110c}}
+:root[data-theme="dark"] .pp svg{fill:#15110c}
+.pp:focus-visible,.ch:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.time{font-family:var(--font-m);font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.chapters{display:flex;gap:5px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin;padding-bottom:2px}
+.ch{flex:0 0 auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;font-size:11px;color:var(--ink-3);white-space:nowrap;font-family:var(--font-m)}
+.ch[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ch[aria-current="true"]{color:#15110c}}
+:root[data-theme="dark"] .ch[aria-current="true"]{color:#15110c}
+@media (max-width:620px){
+  .guide{width:72px;height:80px} .narr{gap:9px;min-height:108px}
+  .row{grid-template-columns:58px 1fr auto;gap:9px;padding:11px 13px}
+  .row .y{font-size:16px} .row .r{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene,.row,.card,.lane,#armL,#armR,.brow,.pupil,#mouth{transition:none}
+  .bob,.eyes,.talking #mouth{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>はじめての自動売買</h1>
+  <span class="sub">音声つき / 約3分45秒</span>
+</header>
+
+<main class="stage" id="stage">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <section class="scene" data-sc="goal">
+    <div class="eyebrow">やりたいこと</div>
+    <div class="goal">
+      <div class="amt"><span class="v">100万円</span><span class="k">いま</span></div>
+      <div class="arrow"><i></i></div>
+      <div class="amt to"><span class="v">200万円</span><span class="k">ゴール</span></div>
+    </div>
+  </section>
+
+  <section class="scene" data-sc="years">
+    <div class="eyebrow">まず決めること</div>
+    <h2 class="headline">何年で2倍にする？</h2>
+    <div class="rows" id="yrows"></div>
+  </section>
+
+  <section class="scene" data-sc="loss">
+    <div class="eyebrow">損のこわさ</div>
+    <h2 class="headline">半分に減ると、2倍にしないと戻らない</h2>
+    <div class="dd">
+      <div class="col"><div class="stack" id="dd1"></div><div class="cap"><b>100万</b>はじめ</div></div>
+      <div class="col red"><div class="stack" id="dd2"></div><div class="cap"><b>50万</b>半分に</div></div>
+      <div class="col green"><div class="stack" id="dd3"></div><div class="cap"><b>100万</b>2倍で戻る</div></div>
+    </div>
+  </section>
+
+  <section class="scene" data-sc="how">
+    <div class="eyebrow">自動で買うとは</div>
+    <h2 class="headline">やっているのはこの3つ</h2>
+    <div class="cards" id="howc"></div>
+  </section>
+
+  <section class="scene" data-sc="nolimit">
+    <div class="eyebrow">いまの問題</div>
+    <h2 class="headline">いくらまで買っていいか、決まっていない</h2>
+    <div class="big">上限 なし</div>
+  </section>
+
+  <section class="scene" data-sc="four">
+    <div class="eyebrow">つける歯止め</div>
+    <h2 class="headline">4つの上限を決める</h2>
+    <div class="cards" id="fourc"></div>
+  </section>
+
+  <section class="scene" data-sc="line">
+    <div class="eyebrow">線を引く</div>
+    <h2 class="headline">小さいものだけ任せる</h2>
+    <div class="fork">
+      <div class="lane a" id="laneA"><h3>小さい注文</h3><p>そのまま自動で買う。あとから報告する。</p></div>
+      <div class="lane b" id="laneB"><h3>大きい注文</h3><p>いったん止めて、きみに聞く。返事があるまで買わない。</p></div>
+    </div>
+  </section>
+
+  <section class="scene" data-sc="stop">
+    <div class="eyebrow">止まる条件</div>
+    <h2 class="headline">ちゃんと止まれることが一番大事</h2>
+    <div class="cards" id="stopc"></div>
+  </section>
+
+  <section class="scene" data-sc="order">
+    <div class="eyebrow">進め方</div>
+    <h2 class="headline">この順番でやる</h2>
+    <div class="cards" id="orderc"></div>
+  </section>
+</main>
+
+<div class="narr">
+  <div class="guide">
+    <svg id="mi" viewBox="0 0 200 250" role="img" aria-label="案内役のキャラクター、ミチ">
+      <g class="bob">
+        <g id="armL"><rect x="60" y="138" width="20" height="56" rx="10" fill="var(--coat-sh)"/><circle cx="70" cy="198" r="11" fill="var(--skin-sh)"/></g>
+        <path d="M62 132 Q100 120 138 132 L150 250 L50 250 Z" fill="var(--coat)"/>
+        <path d="M94 126 L106 126 L104 250 L96 250 Z" fill="var(--coat-sh)" opacity=".55"/>
+        <rect x="112" y="166" width="22" height="18" rx="3" fill="var(--coat-sh)"/>
+        <path d="M70 130 L132 206" stroke="var(--scarf)" stroke-width="9" fill="none" opacity=".85"/>
+        <rect x="90" y="104" width="20" height="20" fill="var(--skin-sh)"/>
+        <path d="M78 124 Q100 136 122 124 L126 136 Q100 150 74 136 Z" fill="var(--scarf)"/>
+        <g id="armR"><rect x="120" y="138" width="20" height="56" rx="10" fill="var(--coat)"/><circle cx="130" cy="198" r="11" fill="var(--skin)"/></g>
+        <g class="head">
+          <ellipse cx="64" cy="78" rx="7" ry="9" fill="var(--skin-sh)"/>
+          <ellipse cx="136" cy="78" rx="7" ry="9" fill="var(--skin-sh)"/>
+          <ellipse cx="100" cy="74" rx="37" ry="39" fill="var(--skin)"/>
+          <path d="M63 62 Q66 28 100 28 Q134 28 137 62 Q130 46 118 48 Q112 34 100 40 Q84 32 78 50 Q68 48 63 62 Z" fill="var(--hair)"/>
+          <path d="M78 34 Q90 24 100 32 Q96 30 90 36 Z" fill="var(--hair-hi)"/>
+          <rect x="60" y="40" width="80" height="9" rx="4.5" fill="#3b4250"/>
+          <circle cx="80" cy="44" r="12" fill="var(--glass)" stroke="#3b4250" stroke-width="4"/>
+          <circle cx="120" cy="44" r="12" fill="var(--glass)" stroke="#3b4250" stroke-width="4"/>
+          <path d="M92 44 h16" stroke="#3b4250" stroke-width="5"/>
+          <path id="browL" class="brow" d="M76 60 Q86 55 95 59" stroke="var(--hair)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          <path id="browR" class="brow" d="M105 59 Q114 55 124 60" stroke="var(--hair)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          <g class="eyes">
+            <ellipse cx="86" cy="75" rx="7" ry="9" fill="#fff"/><ellipse cx="114" cy="75" rx="7" ry="9" fill="#fff"/>
+            <circle class="pupil" cx="86" cy="76" r="4.2" fill="#22303c"/><circle class="pupil" cx="114" cy="76" r="4.2" fill="#22303c"/>
+          </g>
+          <g id="mouth">
+            <path class="m-smile" d="M90 93 Q100 101 110 93" stroke="#8a4a3c" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path class="m-flat" d="M91 95 h18" stroke="#8a4a3c" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <ellipse class="m-o" cx="100" cy="96" rx="7" ry="9" fill="#8a4a3c"/>
+            <path class="m-grin" d="M87 92 Q100 106 113 92 Z" fill="#8a4a3c"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="bubble"><div class="who">ミチ</div><p id="narr">再生ボタンを押すと、ミチが音声で説明します。</p></div>
+</div>
+
+<audio id="au" preload="auto" src="narration.mp3"></audio>
+<div class="bar-prog"><i id="prog"></i></div>
+<div class="transport">
+  <button class="pp" id="pp" aria-label="再生"><svg id="ppIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.8l9 5.2-9 5.2z"/></svg></button>
+  <span class="time" id="time">0:00</span>
+  <nav class="chapters" id="chapters" aria-label="チャプター"></nav>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+window.Stage3D=(function(){
+  var NOOP={update:function(){},resize:function(){}};
+  var canvas=document.getElementById("gl");
+  if(!window.THREE||!canvas) return NOOP;
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dt=document.documentElement.dataset.theme;
+  var dark=dt==="dark"||(dt!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+  var C=dark?{line:0x44506a,dim:0x2a3242,accent:0xe8903f,gain:0x46b57f,loss:0xe0685e,warn:0xd6a845,fog:0x10141c}
+            :{line:0x9aa6bb,dim:0xc8cedb,accent:0xc2601f,gain:0x1f7a4d,loss:0xb0362f,warn:0xa8781a,fog:0xf4f3ee};
+  var renderer;
+  try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});}catch(e){return NOOP;}
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  var scene=new THREE.Scene();
+  scene.fog=new THREE.Fog(C.fog,26,86);
+  var camera=new THREE.PerspectiveCamera(55,16/9,.1,300);
+  scene.add(new THREE.AmbientLight(0xffffff,dark?.55:.78));
+  var k=new THREE.DirectionalLight(0xffffff,dark?.75:.6); k.position.set(8,16,12); scene.add(k);
+  var grid=new THREE.GridHelper(220,55,C.dim,C.dim);
+  grid.position.y=-7; grid.material.transparent=true; grid.material.opacity=dark?.32:.42; scene.add(grid);
+
+  function mat(c,op,emi){return new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:op==null?1:op,
+    roughness:.6,metalness:.05,emissive:emi?c:0x000000,emissiveIntensity:emi?(dark?.34:.14):0});}
+  function box(w,h,d,c,op,emi){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,op,emi));}
+  function G(){var g=new THREE.Group();g.visible=false;scene.add(g);return g;}
+  function collect(g){var a=[];g.traverse(function(o){if(o.material){o.material.transparent=true;a.push(o.material);}});
+    g.userData.mats=a;g.userData.base=a.map(function(m){return m.opacity*.40;});return g;}
+  function frame(w,h,t,c){var g=new THREE.Group();
+    var a=box(w,t,t,c,1,true);a.position.y=h/2;g.add(a);
+    var b=box(w,t,t,c,1,true);b.position.y=-h/2;g.add(b);
+    var l=box(t,h,t,c,1,true);l.position.x=-w/2;g.add(l);
+    var r=box(t,h,t,c,1,true);r.position.x=w/2;g.add(r);return g;}
+
+  var g={};
+  g.goal=G();
+  var p1=box(3.4,5,3.4,C.line,1);p1.position.set(-8,-4.5,-4);g.goal.add(p1);
+  var p2=box(3.4,10,3.4,C.accent,1,true);p2.position.set(8,-2,-4);g.goal.add(p2);
+  var bm=box(16.6,.35,.35,C.accent,.9,true);bm.position.set(0,1,-4);g.goal.add(bm);
+  collect(g.goal);
+
+  g.years=G();
+  g.years.userData.bars=[10.4,26,100].map(function(r,i){
+    var w=4+(r/100)*24;
+    var b=box(w,1.8,3.4,i===0?C.gain:(i===1?C.warn:C.loss),.95,i>0);
+    b.position.set(-14+w/2,-4+i*3.4,-7-i*3);g.years.add(b);return b;});
+  collect(g.years);
+
+  g.loss=G();
+  [[-10,10,C.line],[0,5,C.loss],[10,10,C.gain]].forEach(function(s){
+    var b=box(5,s[1],5,s[2],1,s[2]!==C.line);b.position.set(s[0],-7+s[1]/2,-6);g.loss.add(b);});
+  collect(g.loss);
+
+  g.how=G();
+  for(var i=0;i<3;i++){var b=box(5,3,2.4,C.line,.95);b.position.set(i%2?10:-10,-1,-4-i*8);g.how.add(b);}
+  collect(g.how);
+
+  g.nolimit=G();
+  for(var i=0;i<4;i++){var f=frame(36,24,1,C.loss);f.position.set(0,-1,-4-i*11);g.nolimit.add(f);}
+  var order=new THREE.Mesh(new THREE.SphereGeometry(.9,20,14),mat(C.accent,1,true));
+  order.position.set(-11,-5,20);g.nolimit.add(order);g.nolimit.userData.order=order;
+  collect(g.nolimit);
+
+  g.four=G();
+  g.four.userData.doors=[];
+  for(var i=0;i<4;i++){
+    var f=frame(36,24,1,C.gain);f.position.set(0,-1,-4-i*11);g.four.add(f);
+    var d=box(34,22,.6,C.gain,.7,true);d.position.set(0,-1,-4-i*11);g.four.add(d);
+    g.four.userData.doors.push(d);
+  }
+  collect(g.four);
+
+  g.line=G();
+  var tr=box(6,.4,22,C.line,.9);tr.position.set(0,-6,6);g.line.add(tr);
+  var la=box(6,.4,26,C.gain,.95,true);la.position.set(-9,-6,-14);la.rotation.y=.34;g.line.add(la);
+  var lb=box(6,.4,26,C.warn,.95,true);lb.position.set(9,-6,-14);lb.rotation.y=-.34;g.line.add(lb);
+  collect(g.line);
+
+  g.stop=G();
+  g.stop.userData.slabs=[0,1,2].map(function(i){
+    var s=box(18,4.5,1.2,C.loss,.95,true);s.position.set(0,10,-6-i*9);g.stop.add(s);return s;});
+  collect(g.stop);
+
+  g.order=G();
+  for(var i=0;i<10;i++){
+    var a=box(1.2,7,1.2,C.line,.85);a.position.set(-10,-3.5,-4-i*7);g.order.add(a);
+    var b2=box(1.2,7,1.2,C.line,.85);b2.position.set(10,-3.5,-4-i*7);g.order.add(b2);}
+  var gp=box(16,11,.5,C.accent,1,true);gp.position.set(0,-1,-76);g.order.add(gp);
+  collect(g.order);
+
+  var CAM={
+    goal   :[0,3,34, 0,2,19,  -4,-4, 0],
+    years  :[-20,9,26, 14,7,24, -8,-8, 0],
+    loss   :[0,2,20, 0,10,34, -6,-6, 0],
+    how    :[0,8,24, 0,3,-6, -10,-24, -1],
+    nolimit:[0,-1,30, 0,-1,-42, -14,-60, -1],
+    four   :[0,-1,34, 0,-1,8, -14,-20, -1],
+    line   :[0,14,28, 0,5,13, -8,-12, -3],
+    stop   :[0,8,30, 0,2,16, -8,-10, -1],
+    order  :[0,3,22, 0,3,-30, -30,-72, -1]
+  };
+  var tgt=new THREE.Vector3(), cur=null, fade={};
+  Object.keys(g).forEach(function(n){fade[n]=0;});
+  function ease(x){return x<0?0:x>1?1:1-Math.pow(1-x,3);}
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function resize(){var r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+    renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}
+  window.addEventListener("resize",resize); resize();
+
+  return {resize:resize,update:function(key,p,dts){
+    if(!CAM[key])return; cur=key;
+    Object.keys(g).forEach(function(n){
+      var want=n===cur?1:0;
+      fade[n]+=(want-fade[n])*Math.min(1,(dts||.016)*4.5);
+      var grp=g[n];
+      if(fade[n]<.01){grp.visible=false;return;}
+      grp.visible=true;
+      var ms=grp.userData.mats,bs=grp.userData.base;
+      for(var i=0;i<ms.length;i++)ms[i].opacity=bs[i]*fade[n];
+    });
+    var e=reduce?.5:ease(p),c=CAM[key];
+    camera.position.set(lerp(c[0],c[3],e),lerp(c[1],c[4],e),lerp(c[2],c[5],e));
+    tgt.set(0,c[8],lerp(c[6],c[7],e)); camera.lookAt(tgt);
+    if(key==="years"){g.years.userData.bars.forEach(function(b,i){
+      b.scale.x=Math.max(.001,ease(Math.min(1,(p*3-i*.55)/.9)));});}
+    else if(key==="nolimit"){g.nolimit.userData.order.position.z=lerp(22,-52,ease(Math.min(1,p*1.25)));}
+    else if(key==="four"){g.four.userData.doors.forEach(function(d,i){
+      d.scale.y=Math.max(.001,ease(Math.min(1,(p*4-i*.7)/1.1)));});}
+    else if(key==="stop"){g.stop.userData.slabs.forEach(function(s,i){
+      s.position.y=lerp(12,-2,ease(Math.min(1,(p*4-(.9+i*.75))/.9)));});}
+    grid.position.z=((p*(key==="nolimit"||key==="order"?60:14))%8);
+    renderer.render(scene,camera);
+  }};
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var TIMING = [{"key": "goal", "label": "目標", "start": 0.0, "dur": 16.885, "lines": [{"t": "100万円を、200万円にしたい。買い付けは自動でやってほしい。そういう話だよね。", "at": 0.0, "dur": 9.805}, {"t": "わかった。でも最初に、ひとつだけ決めてほしいことがある。", "at": 10.225, "dur": 5.39}]}, {"key": "years", "label": "何年で？", "start": 16.885, "dur": 37.04, "lines": [{"t": "<b>何年で</b>2倍にするか、だ。これで全部が変わる。", "at": 0.0, "dur": 5.355}, {"t": "<b>7年</b>なら、1年に10%ちょっと増えればいい。", "at": 5.775, "dur": 5.15}, {"t": "これは世界中の株をまとめて買って、置いておけば届く数字だよ。", "at": 11.345, "dur": 5.705}, {"t": "<b>3年</b>なら、1年に26%。プロでもかなり厳しい。", "at": 17.47, "dur": 6.52}, {"t": "<b>1年</b>なら、1年に100%。これはもう投資じゃなくて、ばくちだ。", "at": 24.41, "dur": 7.255}, {"t": "どれを狙うかで、作るものが変わるんだ。", "at": 32.085, "dur": 3.685}]}, {"key": "loss", "label": "損は戻りにくい", "start": 53.925, "dur": 22.52, "lines": [{"t": "次に、これを知っておいてほしい。", "at": 0.0, "dur": 3.165}, {"t": "<b>半分</b>に減ったお金を元に戻すには、<b>2倍</b>にしないといけない。", "at": 3.585, "dur": 5.885}, {"t": "減らすのは一瞬で、戻すのは大変なんだ。", "at": 9.89, "dur": 4.095}, {"t": "だから最初に作るのは、買う仕組みじゃない。<b>減りすぎを止める仕組み</b>だよ。", "at": 14.405, "dur": 6.845}]}, {"key": "how", "label": "自動で買う", "start": 76.445, "dur": 15.8, "lines": [{"t": "「自動で買う」って、こういうことだ。", "at": 0.0, "dur": 3.815}, {"t": "決まった時間に株を見にいって、良さそうなものを選んで、注文を出す。", "at": 4.235, "dur": 6.295}, {"t": "ここまでは、もう動くようになってるよ。", "at": 10.95, "dur": 3.58}]}, {"key": "nolimit", "label": "上限がない", "start": 92.245, "dur": 21.785, "lines": [{"t": "問題はこの先だ。", "at": 0.0, "dur": 2.56}, {"t": "今の設定には、<b>1回にいくらまで買っていいか</b>が入っていない。", "at": 2.98, "dur": 6.335}, {"t": "つまり、いくらでも買えてしまう。", "at": 9.735, "dur": 3.04}, {"t": "練習用のお金なら平気だった。でも<b>本物の100万円</b>だと、これは危ない。", "at": 13.195, "dur": 7.32}]}, {"key": "four", "label": "4つの歯止め", "start": 114.03, "dur": 25.91, "lines": [{"t": "だから、<b>4つの歯止め</b>をつける。", "at": 0.0, "dur": 3.635}, {"t": "ひとつ。1回の注文は、いくらまで。", "at": 4.055, "dur": 4.185}, {"t": "ふたつ。ひとつの銘柄に、全体の何割まで。", "at": 8.66, "dur": 5.395}, {"t": "みっつ。1日に、何回まで。", "at": 14.475, "dur": 3.585}, {"t": "よっつ。買った値段から<b>8%</b>下がったら、自動で売る。", "at": 18.48, "dur": 6.16}]}, {"key": "line", "label": "線を引く", "start": 139.94, "dur": 33.31, "lines": [{"t": "もうひとつ、大事なことがある。", "at": 0.0, "dur": 3.03}, {"t": "きみは前に「<b>自分が承認した注文だけ出すこと</b>」ってルールを、自分で決めたよね。", "at": 3.45, "dur": 7.88}, {"t": "これは消さない。<b>線を引くのに使う</b>。", "at": 11.75, "dur": 3.625}, {"t": "小さい注文は、そのまま自動で買う。", "at": 15.795, "dur": 3.865}, {"t": "大きい注文は、いったん止めて、きみに聞く。", "at": 20.08, "dur": 4.46}, {"t": "全部おまかせ、じゃない。<b>小さいものだけ任せる</b>。これが現実的だよ。", "at": 24.96, "dur": 7.08}]}, {"key": "stop", "label": "止まる", "start": 173.25, "dur": 28.605, "lines": [{"t": "最後に、<b>止まる条件</b>。", "at": 0.0, "dur": 2.68}, {"t": "1週間で15%減ったら、新しく買うのをやめる。", "at": 3.1, "dur": 6.2}, {"t": "1か月で25%減ったら、全部売って休む。", "at": 9.72, "dur": 5.56}, {"t": "3回続けて負けたら、金額を半分にする。", "at": 15.7, "dur": 4.54}, {"t": "一番大事なのは、速く買えることじゃない。<b>ちゃんと止まれること</b>だよ。", "at": 20.66, "dur": 6.675}]}, {"key": "order", "label": "進め方", "start": 201.855, "dur": 23.555, "lines": [{"t": "進め方はこう。", "at": 0.0, "dur": 2.39}, {"t": "まず、上限を決める。", "at": 2.81, "dur": 2.44}, {"t": "次に、練習用のお金で1か月動かす。", "at": 5.67, "dur": 4.92}, {"t": "成績が出てから、本物のお金に切り替える。", "at": 11.01, "dur": 4.93}, {"t": "それまでは、<b>1円も勝手に動かさない</b>。約束するよ。", "at": 16.36, "dur": 5.925}]}];
+var POSE = {
+  goal:[-8,-52,"happy"], years:[-6,24,"think"], loss:[-14,-14,"alarm"],
+  how:[-6,-28,"happy"],  nolimit:[-16,-16,"alarm"], four:[-10,-40,"calm"],
+  line:[-46,-46,"calm"], stop:[-10,-74,"stop"],  order:[-8,-58,"proud"]
+};
+var TOTAL = TIMING[TIMING.length-1].start + TIMING[TIMING.length-1].dur;
+
+/* ---- scene content ---- */
+var YR=[["7年","のんびり","+10%","ok","世界の株に置いておけば届く"],
+        ["3年","かなり急ぐ","+26%","mid","プロでも安定しては出せない"],
+        ["1年","むり","+100%","bad","投資ではなく、ばくち"]];
+var yr=document.getElementById("yrows");
+YR.forEach(function(r){var d=document.createElement("div");d.className="row "+r[3];
+  d.innerHTML='<span class="y">'+r[0]+'</span><span class="d">'+r[4]+'</span><span class="r">'+r[2]+'</span>';
+  yr.appendChild(d);});
+function fill(el,rows,cls){
+  rows.forEach(function(r){var d=document.createElement("div");d.className="card"+(cls?" "+cls:"");
+    d.innerHTML='<div class="n">'+r[0]+'</div><div class="t">'+r[1]+'</div><div class="s">'+r[2]+'</div>';
+    el.appendChild(d);});
+  return [].slice.call(el.querySelectorAll(".card"));
+}
+var howC=fill(document.getElementById("howc"),[["1","見にいく","決まった時間に株価をチェック"],["2","えらぶ","良さそうなものを絞る"],["3","注文する","買い注文を出す"]]);
+var fourC=fill(document.getElementById("fourc"),[["1","1回いくらまで","1注文の上限額"],["2","1銘柄に何割まで","かたよりを防ぐ"],["3","1日に何回まで","買いすぎを防ぐ"],["4","−8%で売る","自動で損切り"]]);
+var stopC=fill(document.getElementById("stopc"),[["1週間","−15%で新規停止","いったん買うのをやめる"],["1か月","−25%で全部売る","手を止めて休む"],["3連敗","金額を半分に","様子を見る"]],"red");
+var orderC=fill(document.getElementById("orderc"),[["1","上限を決める","いくらまでかを先に決める"],["2","練習で1か月","本物のお金は使わない"],["3","成績を見て切替","よければ実際に動かす"]]);
+var yrRows=[].slice.call(yr.querySelectorAll(".row"));
+
+/* ---- chapters ---- */
+var chEl=document.getElementById("chapters"),chBtns=[];
+TIMING.forEach(function(s,i){var b=document.createElement("button");b.className="ch";b.type="button";
+  b.textContent=(i+1)+". "+s.label;b.addEventListener("click",function(){seek(s.start+.02);});
+  chEl.appendChild(b);chBtns.push(b);});
+
+var sceneEls={};
+[].slice.call(document.querySelectorAll(".scene")).forEach(function(el){sceneEls[el.dataset.sc]=el;});
+
+var au=document.getElementById("au"), narrEl=document.getElementById("narr"),
+    progEl=document.getElementById("prog"), timeEl=document.getElementById("time"),
+    ppBtn=document.getElementById("pp"), ppIcon=document.getElementById("ppIcon"),
+    mi=document.getElementById("mi"), armL=document.getElementById("armL"), armR=document.getElementById("armR");
+var ICON_PLAY='<path d="M4 2.8l9 5.2-9 5.2z"/>',ICON_PAUSE='<path d="M5 3h2.5v10H5zM8.5 3H11v10H8.5z"/>';
+var EXPR=["x-happy","x-think","x-alarm","x-calm","x-stop","x-proud"];
+var t=0,playing=false,last=null,lastDt=.016,curIdx=-1,curLine=-1;
+
+function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function ease(x){return x<0?0:x>1?1:1-Math.pow(1-x,3);}
+function setPose(p){armL.style.transform="rotate("+p[0]+"deg)";armR.style.transform="rotate("+p[1]+"deg)";
+  EXPR.forEach(function(c){mi.classList.remove(c);});mi.classList.add("x-"+p[2]);}
+function lit(list,lt,step,delay){list.forEach(function(n,i){n.classList.toggle("lit",lt>(delay||0)+i*step);});}
+
+function apply(idx,lt){
+  var s=TIMING[idx],p=lt/s.dur;
+  if(idx!==curIdx){
+    for(var k in sceneEls) sceneEls[k].classList.toggle("on",k===s.key);
+    chBtns.forEach(function(b,i){b.setAttribute("aria-current",i===idx?"true":"false");});
+    if(chBtns[idx])chBtns[idx].scrollIntoView({block:"nearest",inline:"nearest"});
+    setPose(POSE[s.key]); curIdx=idx; curLine=-1;
+  }
+  switch(s.key){
+    case "goal": sceneEls.goal.querySelector(".arrow").style.setProperty("--p",ease(Math.min(1,lt/7))); break;
+    case "years": lit(yrRows,lt,7.5,4); break;
+    case "loss": var H=[150,75,150];["dd1","dd2","dd3"].forEach(function(id,i){
+        document.getElementById(id).style.setProperty("--h",(H[i]*ease(Math.min(1,(lt-3-i*4.5)/4))).toFixed(1));}); break;
+    case "how": lit(howC,lt,3.6,3); break;
+    case "four": lit(fourC,lt,4.4,3.5); break;
+    case "line": document.getElementById("laneA").classList.toggle("lit",lt>17);
+                 document.getElementById("laneB").classList.toggle("lit",lt>22); break;
+    case "stop": lit(stopC,lt,5.2,4); break;
+    case "order": lit(orderC,lt,4.4,3); break;
+  }
+  var li=0,talk=false;
+  for(var i=0;i<s.lines.length;i++) if(lt>=s.lines[i].at) li=i;
+  var L=s.lines[li];
+  if(li!==curLine){ narrEl.innerHTML=L.t; curLine=li; }
+  talk = lt>=L.at && lt < L.at+L.dur;
+  mi.classList.toggle("talking", playing && talk);
+  if(window.Stage3D) window.Stage3D.update(s.key,p,lastDt);
+}
+
+function render(){
+  if(t>=TOTAL){t=TOTAL;setPlaying(false);}
+  var idx=0;
+  for(var i=0;i<TIMING.length;i++) if(t>=TIMING[i].start) idx=i;
+  apply(idx,t-TIMING[idx].start);
+  progEl.style.width=(t/TOTAL*100)+"%";
+  timeEl.textContent=fmt(t);
+}
+function frame(ts){
+  if(last==null)last=ts;
+  var dt=Math.min(.25,(ts-last)/1000);last=ts;lastDt=dt;
+  if(playing){ t = (au && !au.paused && !isNaN(au.currentTime) && au.readyState>1) ? au.currentTime : t+dt; render(); }
+  requestAnimationFrame(frame);
+}
+function setPlaying(v){
+  playing=v; ppIcon.innerHTML=v?ICON_PAUSE:ICON_PLAY;
+  ppBtn.setAttribute("aria-label",v?"一時停止":"再生");
+  if(!v){ mi.classList.remove("talking"); try{au.pause();}catch(e){} }
+}
+function seek(x){
+  t=Math.max(0,Math.min(TOTAL,x)); curIdx=-1;
+  try{ au.currentTime=t; }catch(e){}
+  if(!playing){ try{ au.play().then(function(){setPlaying(true);}).catch(function(){setPlaying(true);}); }catch(e){ setPlaying(true); } }
+  render();
+}
+ppBtn.addEventListener("click",function(){
+  if(playing){ setPlaying(false); return; }
+  if(t>=TOTAL){ t=0; curIdx=-1; }
+  try{ au.currentTime=t; au.play().then(function(){setPlaying(true);}).catch(function(){setPlaying(true);}); }
+  catch(e){ setPlaying(true); }
+  render();
+});
+document.addEventListener("keydown",function(e){
+  if(e.target.closest("button")&&e.key===" ")return;
+  if(e.key===" "){e.preventDefault();ppBtn.click();}
+  else if(e.key==="ArrowRight"){e.preventDefault();seek(TIMING[Math.min(TIMING.length-1,curIdx+1)].start+.02);}
+  else if(e.key==="ArrowLeft"){e.preventDefault();seek(TIMING[Math.max(0,curIdx-1)].start+.02);}
+});
+if(window.Stage3D)window.Stage3D.resize();
+render();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
