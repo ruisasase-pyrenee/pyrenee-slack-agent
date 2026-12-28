@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>100万円を200万円にする座組</title>
+<meta name="claude:search" content="日本語の自動売買システム解説アニメーション。約5分half、10シーンが自動再生され、100万円を2倍にするのに必要な年利を期間別に示し、注文上限・ポジション上限・1日の注文数・損切りの4つのリスクゲート、自動執行と承認待ちの境界、サーキットブレーカーを順に説明します。再生・一時停止とチャプター移動ができる解説スライド形式のページです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: fixed stage with a timed scene player; narration docked below, transport at the foot. */
+:root{
+  --ink:#141a24;
+  --ink-2:#44506a;
+  --ink-3:#7b89a3;
+  --paper:#f4f3ee;
+  --panel:#ffffff;
+  --line:#d8dbe2;
+  --accent:#c2601f;
+  --accent-soft:#f3e3d4;
+  --gain:#1f7a4d;
+  --loss:#b0362f;
+  --warn:#a8781a;
+  --grid:#e4e5e8;
+  --shadow:0 1px 2px rgba(20,26,36,.06),0 8px 24px rgba(20,26,36,.06);
+  --font-d:"Noto Sans JP",system-ui,sans-serif;
+  --font-b:"Noto Sans JP",system-ui,sans-serif;
+  --font-m:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#e9ecf2; --ink-2:#a3adc2; --ink-3:#6d788f;
+    --paper:#10141c; --panel:#171d28; --line:#2a3242;
+    --accent:#e8903f; --accent-soft:#3a2a1a;
+    --gain:#46b57f; --loss:#e0685e; --warn:#d6a845;
+    --grid:#232a38;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#e9ecf2; --ink-2:#a3adc2; --ink-3:#6d788f;
+  --paper:#10141c; --panel:#171d28; --line:#2a3242;
+  --accent:#e8903f; --accent-soft:#3a2a1a;
+  --gain:#46b57f; --loss:#e0685e; --warn:#d6a845;
+  --grid:#232a38;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font-b);font-size:15px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;
+}
+.wrap{flex:1;display:flex;flex-direction:column;min-height:0;max-width:1060px;width:100%;margin:0 auto;padding:0 16px}
+
+/* ---------- head ---------- */
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:18px 2px 12px;border-bottom:1px solid var(--line)}
+h1{font-family:var(--font-d);font-size:19px;font-weight:900;letter-spacing:.01em;margin:0;text-wrap:balance}
+.sub{font-size:12.5px;color:var(--ink-3);font-family:var(--font-m);letter-spacing:.02em}
+
+/* ---------- stage ---------- */
+.stage{flex:1;position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px 0}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0;visibility:hidden;transition:opacity .45s ease}
+.scene.on{opacity:1;visibility:visible}
+.eyebrow{font-family:var(--font-m);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.headline{font-family:var(--font-d);font-weight:900;font-size:clamp(20px,4.4vw,31px);line-height:1.35;text-align:center;margin:0;text-wrap:balance;max-width:22em}
+.note{font-size:13px;color:var(--ink-3);text-align:center;max-width:34em}
+.mono{font-family:var(--font-m);font-variant-numeric:tabular-nums}
+
+/* goal scene */
+.goal{display:flex;align-items:center;gap:clamp(14px,4vw,40px);flex-wrap:wrap;justify-content:center}
+.amt{font-family:var(--font-m);font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.amt .v{font-size:clamp(30px,8vw,62px);display:block}
+.amt .k{font-size:11.5px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;margin-top:8px;display:block;font-weight:500}
+.amt.to .v{color:var(--accent)}
+.arrow{width:clamp(44px,9vw,90px);height:2px;background:var(--line);position:relative}
+.arrow::after{content:"";position:absolute;right:-1px;top:-4px;border-left:9px solid var(--line);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.arrow i{position:absolute;left:0;top:0;height:100%;background:var(--accent);width:calc(var(--p,0)*100%)}
+
+/* bars (scene 2) */
+.bars{width:100%;max-width:660px;display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:52px 1fr 76px;align-items:center;gap:10px}
+.bar .lab{font-family:var(--font-m);font-size:12.5px;color:var(--ink-2);text-align:right}
+.bar .track{height:22px;background:var(--grid);border-radius:3px;overflow:hidden;position:relative}
+.bar .fill{display:block;width:100%;height:100%;background:var(--ink-2);border-radius:3px;transform-origin:left center;transform:scaleX(var(--f,0))}
+.bar.hot .fill{background:var(--loss)}
+.bar.ok .fill{background:var(--gain)}
+.bar .val{font-family:var(--font-m);font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}
+.bar.hot .val{color:var(--loss)} .bar.ok .val{color:var(--gain)}
+.refline{display:flex;align-items:center;gap:8px;font-family:var(--font-m);font-size:11.5px;color:var(--ink-3);padding-left:62px;margin-top:2px}
+.refline b{color:var(--gain);font-weight:600}
+
+/* drawdown (scene 3) */
+.dd{display:flex;align-items:flex-end;gap:clamp(10px,3vw,26px);height:190px}
+.dd .col{width:clamp(56px,13vw,92px);display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.dd .stack{width:100%;background:var(--ink-2);border-radius:3px 3px 0 0;height:calc(var(--h,0)*1px);transition:none}
+.dd .col.red .stack{background:var(--loss)}
+.dd .col.green .stack{background:var(--gain)}
+.dd .cap{font-family:var(--font-m);font-size:11.5px;color:var(--ink-3);text-align:center;line-height:1.4}
+.dd .cap b{display:block;color:var(--ink);font-size:13px;font-weight:600}
+
+/* pipeline (scene 4/5) */
+.pipe{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:800px}
+.node{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:9px 13px;box-shadow:var(--shadow);opacity:.34;transform:translateY(5px);transition:opacity .3s ease,transform .3s ease,border-color .3s ease}
+.node.lit{opacity:1;transform:none}
+.node.cur{border-color:var(--accent)}
+.node .n{font-family:var(--font-m);font-size:11px;color:var(--accent);font-weight:600;min-width:13px}
+.node .t{font-size:13px;font-weight:500;white-space:nowrap}
+.node .d{font-family:var(--font-m);font-size:11px;color:var(--ink-3);white-space:nowrap}
+
+/* gates (scene 6) */
+.gates{display:flex;flex-direction:column;gap:8px;width:100%;max-width:620px}
+.gate{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:7px;padding:11px 14px;box-shadow:var(--shadow);opacity:.34;transform:translateX(-6px);transition:opacity .35s ease,transform .35s ease,border-left-color .35s ease}
+.gate.lit{opacity:1;transform:none}
+.gate.bad{border-left-color:var(--loss)}
+.gate .g{font-family:var(--font-m);font-size:11.5px;color:var(--ink-3);font-weight:600}
+.gate .name{font-size:13.5px;font-weight:500;line-height:1.45}
+.gate .name small{display:block;font-family:var(--font-m);font-size:11px;color:var(--ink-3);font-weight:400;margin-top:1px}
+.gate .st{font-family:var(--font-m);font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;background:var(--accent-soft);color:var(--loss)}
+
+/* fork (scene 7) */
+.fork{display:flex;gap:clamp(10px,3vw,22px);flex-wrap:wrap;justify-content:center;width:100%;max-width:720px}
+.lane{flex:1 1 260px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:16px;box-shadow:var(--shadow);opacity:.2;transform:translateY(8px);transition:opacity .4s ease,transform .4s ease}
+.lane.lit{opacity:1;transform:none}
+.lane h3{margin:0 0 4px;font-size:14.5px;font-family:var(--font-d);font-weight:700}
+.lane .cond{font-family:var(--font-m);font-size:11.5px;color:var(--ink-3);margin-bottom:11px}
+.lane .act{font-size:13px;line-height:1.6}
+.lane.auto{border-top:3px solid var(--gain)}
+.lane.hold{border-top:3px solid var(--warn)}
+.lane.auto h3{color:var(--gain)} .lane.hold h3{color:var(--warn)}
+
+/* breaker (scene 9) */
+.brk{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.chip{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--loss);border-radius:8px;padding:13px 17px;text-align:center;box-shadow:var(--shadow);opacity:.2;transform:scale(.95);transition:opacity .35s ease,transform .35s ease}
+.chip.lit{opacity:1;transform:none}
+.chip .k{font-family:var(--font-m);font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+.chip .v{font-family:var(--font-m);font-size:21px;font-weight:600;color:var(--loss);font-variant-numeric:tabular-nums;line-height:1.3}
+.chip .a{font-size:12px;color:var(--ink-2);margin-top:2px}
+
+/* steps (scene 10) */
+.steps{display:flex;flex-direction:column;gap:9px;width:100%;max-width:580px}
+.step{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:12px 15px;box-shadow:var(--shadow);opacity:.2;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease}
+.step.lit{opacity:1;transform:none}
+.step .n{font-family:var(--font-m);font-size:14px;font-weight:600;color:var(--accent);line-height:1.5}
+.step .b{font-size:13.5px;line-height:1.6}
+.step .b code{font-family:var(--font-m);font-size:12px;background:var(--grid);padding:1px 5px;border-radius:3px}
+
+/* ---------- narration ---------- */
+.narr{border-top:1px solid var(--line);padding:13px 2px 10px;min-height:76px;display:flex;align-items:flex-start}
+.narr p{margin:0;font-size:clamp(14px,2.4vw,16.5px);line-height:1.75;max-width:62ch;text-wrap:pretty}
+.narr p b{color:var(--accent);font-weight:700}
+
+/* ---------- transport ---------- */
+.bar-prog{height:3px;background:var(--grid);border-radius:2px;overflow:hidden}
+.bar-prog i{display:block;height:100%;background:var(--accent);width:0}
+.transport{display:flex;align-items:center;gap:12px;padding:9px 2px 14px}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.pp{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;flex:0 0 auto;box-shadow:var(--shadow)}
+.pp:focus-visible,.ch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pp svg{width:14px;height:14px;fill:var(--ink)}
+.time{font-family:var(--font-m);font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.chapters{display:flex;gap:5px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin;padding-bottom:2px}
+.ch{flex:0 0 auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 11px;font-size:11.5px;color:var(--ink-3);white-space:nowrap;font-family:var(--font-m)}
+.ch[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ch[aria-current="true"]{color:#15110c}}
+:root[data-theme="dark"] .ch[aria-current="true"]{color:#15110c}
+
+@media (max-width:560px){
+  .bar{grid-template-columns:44px 1fr 64px;gap:7px}
+  .narr{min-height:92px}
+  .node .d{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene,.node,.gate,.lane,.chip,.step{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>100万円を200万円にする座組</h1>
+  <span class="sub">自動売買パイプラインの設計 / 約5分30秒</span>
+</header>
+
+<main class="stage" id="stage">
+
+  <!-- 1 -->
+  <section class="scene" data-sc="goal">
+    <div class="eyebrow">目標</div>
+    <div class="goal">
+      <div class="amt"><span class="v" id="amtFrom">¥1,000,000</span><span class="k">いま</span></div>
+      <div class="arrow"><i></i></div>
+      <div class="amt to"><span class="v" id="amtTo">¥2,000,000</span><span class="k">ゴール</span></div>
+    </div>
+    <p class="note">買い付けを自動化して、ここに到達するための座組。<br>ただし、設計の前に決めることが1つあります。</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="scene" data-sc="math">
+    <div class="eyebrow">まず算数</div>
+    <h2 class="headline">2倍に必要な年利は、期間で決まる</h2>
+    <div class="bars" id="bars"></div>
+    <div class="refline">— <b>年10%</b> ＝ S&amp;P500の長期平均。2倍まで約7.3年</div>
+  </section>
+
+  <!-- 3 -->
+  <section class="scene" data-sc="dd">
+    <div class="eyebrow">負けの非対称</div>
+    <h2 class="headline">50%失うと、戻すのに100%かかる</h2>
+    <div class="dd">
+      <div class="col"><div class="stack" id="dd1"></div><div class="cap"><b>100万</b>元本</div></div>
+      <div class="col red"><div class="stack" id="dd2"></div><div class="cap"><b>50万</b>−50%</div></div>
+      <div class="col green"><div class="stack" id="dd3"></div><div class="cap"><b>100万</b>+100%必要</div></div>
+    </div>
+    <p class="note">攻めより先に、守りを作る理由がここにあります。</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="scene" data-sc="pipe">
+    <div class="eyebrow">全体像</div>
+    <h2 class="headline">座組は9ステップ</h2>
+    <div class="pipe" id="pipe"></div>
+    <p class="note">①〜⑤と⑧⑨はリポジトリに既にあります。⑥⑦が未完成です。</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="scene" data-sc="find">
+    <div class="eyebrow">① 〜 ⑤</div>
+    <h2 class="headline">銘柄を見つけるまで</h2>
+    <div class="pipe" id="pipe2"></div>
+    <p class="note">重い分析の前に安い条件で絞る。これがコストを決めます。</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="scene" data-sc="gates">
+    <div class="eyebrow">⑥ リスクゲート</div>
+    <h2 class="headline">ここが今、素通りしている</h2>
+    <div class="gates" id="gates"></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="scene" data-sc="fork">
+    <div class="eyebrow">⑦ 執行</div>
+    <h2 class="headline">自動と承認の境界</h2>
+    <div class="fork">
+      <div class="lane auto" id="laneA">
+        <h3>上限の内側</h3>
+        <div class="cond mono">order ≤ cap かつ 4ゲート通過</div>
+        <div class="act">そのまま自動で執行。Slackには事後通知だけ。</div>
+      </div>
+      <div class="lane hold" id="laneB">
+        <h3>上限の外側</h3>
+        <div class="cond mono">order &gt; cap または ゲート不通過</div>
+        <div class="act">執行せずSlackへ。「承認」と明示されるまで待機。</div>
+      </div>
+    </div>
+    <p class="note">ルールを消すのではなく、境界として使います。</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="scene" data-sc="log">
+    <div class="eyebrow">⑧ ⑨</div>
+    <h2 class="headline">記録がないと改善できない</h2>
+    <div class="steps" id="logsteps"></div>
+  </section>
+
+  <!-- 9 -->
+  <section class="scene" data-sc="brk">
+    <div class="eyebrow">サーキットブレーカー</div>
+    <h2 class="headline">一番大事なのは、止まること</h2>
+    <div class="brk" id="brk"></div>
+  </section>
+
+  <!-- 10 -->
+  <section class="scene" data-sc="next">
+    <div class="eyebrow">次の一手</div>
+    <h2 class="headline">この順番で進める</h2>
+    <div class="steps" id="nextsteps"></div>
+  </section>
+
+</main>
+
+<div class="narr"><p id="narr"></p></div>
+
+<div class="bar-prog"><i id="prog"></i></div>
+<div class="transport">
+  <button class="pp" id="pp" aria-label="再生 / 一時停止">
+    <svg id="ppIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h2.5v10H5zM8.5 3H11v10H8.5z"/></svg>
+  </button>
+  <span class="time mono" id="time">0:00 / 5:30</span>
+  <nav class="chapters" id="chapters" aria-label="チャプター"></nav>
+</div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var SCENES = [
+  {sc:"goal",  label:"目標",       dur:15,
+   caps:[[0,"今ある<b>100万円</b>を200万円にする。そのために買い付けを自動化したい。これはその座組の説明です。"],
+         [7.5,"ただし設計の前に、決めなければいけないことが1つあります。<b>期間</b>です。"]]},
+  {sc:"math",  label:"算数",       dur:40,
+   caps:[[0,"2倍にするのに必要な年利は、狙う期間で決まります。"],
+         [8,"<b>7年</b>なら年10.4%。S&amp;P500の長期平均とほぼ同じで、市場に置いておけば届く水準です。"],
+         [17,"<b>5年</b>なら年14.9%。市場平均を5年続けて上回る必要があります。現実的な上限はこのあたり。"],
+         [25,"<b>3年</b>なら年26.0%。市場平均の2.5倍を3年連続。プロでも安定しては出ません。"],
+         [32,"<b>1年</b>なら年100%。これは投資ではなく投機で、期待値はマイナスです。"]]},
+  {sc:"dd",    label:"非対称",     dur:28,
+   caps:[[0,"もう1つ、先に知っておくべき算数があります。"],
+         [7,"<b>50%</b>失うと、元に戻すのに<b>100%</b>必要です。損と得は対称ではありません。"],
+         [16,"だから自動売買で最初に作るのは、買う仕組みではなく<b>負けを止める仕組み</b>です。"]]},
+  {sc:"pipe",  label:"全体像",     dur:30,
+   caps:[[0,"座組の全体はこの9ステップです。"],
+         [9,"①〜⑤の発見と⑧⑨の記録は、すでにリポジトリで動いています。"],
+         [19,"未完成なのは<b>⑥のリスク判定</b>と<b>⑦の執行の境界</b>。実弾で効くのはここだけです。"]]},
+  {sc:"find",  label:"発見",       dur:42,
+   caps:[[0,"①ウォッチリストは59銘柄。ロボティクス・宇宙・AI・半導体。"],
+         [8,"②米国東部時間の9:45と15:45に定期スキャン。寄り後と引け前です。"],
+         [16,"③1ヶ月モメンタムで足切り。ここで大半が落ちます。"],
+         [24,"④残った銘柄だけをClaudeが分析。<b>重い処理の前に安い条件で絞る</b>、これがコストを決めます。"],
+         [33,"⑤スコア付きの売買提案が出る。ここまでは既に動きます。"]]},
+  {sc:"gates", label:"リスクゲート", dur:55,
+   caps:[[0,"⑥ここが本体です。そして今、ここが<b>機能していません</b>。"],
+         [7,"portfolio.json の <b>order_cap_usd が null</b> のままです。"],
+         [14,"nullのとき risk_check() は無条件でOKを返します。つまり今、上限は1つもかかっていません。"],
+         [22,"ペーパーでは問題になりませんでした。<b>100万円の実弾では問題になります。</b>"],
+         [30,"必要なゲートは4つ。1注文の上限額、1銘柄の上限比率、1日の注文数、損切りライン。"],
+         [40,"今は4つとも、未設定か助言どまりです。<b>ここを閉じるまで実弾は回せません。</b>"]]},
+  {sc:"fork",  label:"境界",       dur:45,
+   caps:[[0,"⑦「勝手に買い付け」は、あなた自身が決めた禁止ルールとぶつかります。"],
+         [8,"「承認なしの発注は禁止」「『承認』と明示した注文のみ執行」。ロールカードにそう書いてあります。"],
+         [17,"なので<b>ルールを消すのではなく、境界として使います</b>。"],
+         [25,"上限の内側なら自動執行。外側なら執行せず、Slackに出して承認を待つ。"],
+         [35,"全自動ではなく「<b>小さい注文は任せる</b>」。これが現実的な落とし所です。"]]},
+  {sc:"log",   label:"記録",       dur:28,
+   caps:[[0,"⑧全ての執行を logs/trades.md に記録します。"],
+         [7,"見るのは勝率ではなく<b>R倍数</b>。実現損益 ÷ 当初リスクです。"],
+         [15,"⑨そして毎日、損切りラインとポジション上限を自動チェック。これは既に動いています。"]]},
+  {sc:"brk",   label:"停止条件",   dur:25,
+   caps:[[0,"そして、止める条件。"],
+         [6,"週次−15%で新規停止。月次−25%で全解消。3連敗でサイズ半分。"],
+         [15,"自動売買で一番大事なのは、速く買えることではなく<b>止まれること</b>です。"]]},
+  {sc:"next",  label:"次の一手",   dur:22,
+   caps:[[0,"進める順番はこうです。"],
+         [5,"上限を設定し、口座残高を取れるようにし、ペーパーで4週間回す。"],
+         [13,"<b>R倍数が出てから</b>、実弾に移します。それまでは1円も自動で動かしません。"]]}
+];
+
+var TOTAL = SCENES.reduce(function(a,s){return a+s.dur;},0);
+
+/* ---------- build dynamic scene content ---------- */
+var HORIZONS=[{y:10,r:7.2},{y:7,r:10.4},{y:5,r:14.9},{y:3,r:26.0},{y:2,r:41.4},{y:1,r:100.0}];
+var barsEl=document.getElementById("bars");
+HORIZONS.forEach(function(h){
+  var cls = h.r<=11 ? "ok" : (h.r>=26 ? "hot":"");
+  var d=document.createElement("div");
+  d.className="bar "+cls;
+  d.innerHTML='<span class="lab">'+h.y+'年</span><span class="track"><i class="fill"></i></span><span class="val">+'+h.r.toFixed(1)+'%</span>';
+  barsEl.appendChild(d);
+});
+var barFills=[].slice.call(barsEl.querySelectorAll(".fill"));
+
+var NODES=[
+  ["①","ユニバース","watchlist.json"],["②","定期スキャン","09:45 / 15:45 ET"],
+  ["③","モメンタム足切り","1ヶ月 ≥ 閾値"],["④","Claude分析","agent loop"],
+  ["⑤","売買提案","propose_trade"],["⑥","リスク判定","risk_check"],
+  ["⑦","執行","自動 / 承認待ち"],["⑧","記録","trades.md"],["⑨","日次監視","daily_check.py"]
+];
+function buildPipe(el,upto){
+  NODES.slice(0,upto).forEach(function(n){
+    var d=document.createElement("div");
+    d.className="node";
+    d.innerHTML='<span class="n">'+n[0]+'</span><span class="t">'+n[1]+'</span><span class="d">'+n[2]+'</span>';
+    el.appendChild(d);
+  });
+  return [].slice.call(el.querySelectorAll(".node"));
+}
+var pipeNodes=buildPipe(document.getElementById("pipe"),9);
+var pipe2Nodes=buildPipe(document.getElementById("pipe2"),5);
+
+var GATES=[
+  ["G1","1注文あたりの上限額","order_cap_usd","null = 無制限"],
+  ["G2","1銘柄あたりの上限比率","max_position_pct 20%","口座残高が未取得"],
+  ["G3","1日あたりの注文数","max_daily_orders 3","再起動でリセット"],
+  ["G4","取得価格から−8%で損切り","stop_loss_pct 0.08","助言のみ・自動執行なし"]
+];
+var gatesEl=document.getElementById("gates");
+GATES.forEach(function(g){
+  var d=document.createElement("div");
+  d.className="gate bad";
+  d.innerHTML='<span class="g">'+g[0]+'</span><span class="name">'+g[1]+'<small>'+g[2]+'</small></span><span class="st">'+g[3]+'</span>';
+  gatesEl.appendChild(d);
+});
+var gateEls=[].slice.call(gatesEl.querySelectorAll(".gate"));
+
+function buildSteps(el,rows){
+  rows.forEach(function(r,i){
+    var d=document.createElement("div");
+    d.className="step";
+    d.innerHTML='<span class="n">'+(i+1)+'</span><span class="b">'+r+'</span>';
+    el.appendChild(d);
+  });
+  return [].slice.call(el.querySelectorAll(".step"));
+}
+var logSteps=buildSteps(document.getElementById("logsteps"),[
+  '全執行を <code>logs/trades.md</code> に追記（日時 / 銘柄 / 数量 / 約定価格 / 根拠）',
+  '<b>R倍数</b> = 実現損益 ÷ 当初リスク。勝率45%でも平均+0.5Rなら勝てる',
+  '<code>daily_check.py</code> が毎日、損切りラインとポジション上限を照合'
+]);
+var nextSteps=buildSteps(document.getElementById("nextsteps"),[
+  '<code>order_cap_usd</code> を設定する（今 null＝上限なし）',
+  '口座残高を取得して、ポジション比率を実際に計算できるようにする',
+  'ペーパーで4週間回し、<b>R倍数が出てから</b>実弾に切り替える'
+]);
+
+var BRK=[["週次","−15%","新規エントリー停止"],["月次","−25%","全ポジション解消"],["連敗","3連敗","サイズ半分"]];
+var brkEl=document.getElementById("brk");
+BRK.forEach(function(b){
+  var d=document.createElement("div");
+  d.className="chip";
+  d.innerHTML='<div class="k">'+b[0]+'</div><div class="v">'+b[1]+'</div><div class="a">'+b[2]+'</div>';
+  brkEl.appendChild(d);
+});
+var brkEls=[].slice.call(brkEl.querySelectorAll(".chip"));
+
+/* ---------- chapters ---------- */
+var chEl=document.getElementById("chapters");
+SCENES.forEach(function(s,i){
+  var b=document.createElement("button");
+  b.className="ch"; b.type="button"; b.textContent=(i+1)+". "+s.label;
+  b.addEventListener("click",function(){ seekToScene(i); });
+  chEl.appendChild(b);
+});
+var chBtns=[].slice.call(chEl.querySelectorAll(".ch"));
+
+/* ---------- engine ---------- */
+var sceneEls={};
+[].slice.call(document.querySelectorAll(".scene")).forEach(function(el){ sceneEls[el.dataset.sc]=el; });
+
+var starts=[],acc=0;
+SCENES.forEach(function(s){ starts.push(acc); acc+=s.dur; });
+
+var t=0, playing=true, last=null, curIdx=-1;
+var narrEl=document.getElementById("narr"), progEl=document.getElementById("prog"),
+    timeEl=document.getElementById("time"), ppBtn=document.getElementById("pp"),
+    ppIcon=document.getElementById("ppIcon");
+var ICON_PLAY='<path d="M4 2.8l9 5.2-9 5.2z"/>', ICON_PAUSE='<path d="M5 3h2.5v10H5zM8.5 3H11v10H8.5z"/>';
+
+function fmt(s){ s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+function ease(x){ return x<0?0:x>1?1:1-Math.pow(1-x,3); }
+function stagger(p,i,n,span){ var w=(1-span)/Math.max(1,n-1); return ease((p-i*w)/span); }
+
+function applyScene(idx,p){
+  var s=SCENES[idx], lt=p*s.dur;
+  if(idx!==curIdx){
+    for(var k in sceneEls) sceneEls[k].classList.toggle("on", k===s.sc);
+    chBtns.forEach(function(b,i){ b.setAttribute("aria-current", i===idx?"true":"false"); });
+    if(chBtns[idx]) chBtns[idx].scrollIntoView({block:"nearest",inline:"nearest"});
+    curIdx=idx;
+  }
+  switch(s.sc){
+    case "goal":
+      sceneEls.goal.querySelector(".arrow").style.setProperty("--p", ease(Math.min(1,lt/6)));
+      break;
+    case "math":
+      barFills.forEach(function(f,i){ f.style.setProperty("--f", stagger(Math.min(1,lt/34),i,barFills.length,.42)); });
+      break;
+    case "dd":
+      var H=[170,85,170];
+      ["dd1","dd2","dd3"].forEach(function(id,i){
+        var g=ease(Math.min(1,(lt-i*5.5)/5));
+        document.getElementById(id).style.setProperty("--h", (H[i]*g).toFixed(1));
+      });
+      break;
+    case "pipe":
+      pipeNodes.forEach(function(n,i){ n.classList.toggle("lit", lt > 1.5+i*2.1); });
+      break;
+    case "find":
+      pipe2Nodes.forEach(function(n,i){
+        n.classList.toggle("lit", lt > i*8);
+        n.classList.toggle("cur", lt>=i*8 && lt<i*8+8);
+      });
+      break;
+    case "gates":
+      gateEls.forEach(function(g,i){ g.classList.toggle("lit", lt > 9+i*3.4); });
+      break;
+    case "fork":
+      document.getElementById("laneA").classList.toggle("lit", lt>22);
+      document.getElementById("laneB").classList.toggle("lit", lt>27);
+      break;
+    case "log":
+      logSteps.forEach(function(n,i){ n.classList.toggle("lit", lt > 1+i*6.5); });
+      break;
+    case "brk":
+      brkEls.forEach(function(n,i){ n.classList.toggle("lit", lt > 4+i*2.6); });
+      break;
+    case "next":
+      nextSteps.forEach(function(n,i){ n.classList.toggle("lit", lt > 3+i*3.6); });
+      break;
+  }
+  var txt=s.caps[0][1];
+  for(var i=0;i<s.caps.length;i++) if(lt>=s.caps[i][0]) txt=s.caps[i][1];
+  if(narrEl.innerHTML!==txt) narrEl.innerHTML=txt;
+}
+
+function render(){
+  if(t>=TOTAL){ t=TOTAL; setPlaying(false); }
+  var idx=0;
+  for(var i=0;i<SCENES.length;i++) if(t>=starts[i]) idx=i;
+  applyScene(idx,(t-starts[idx])/SCENES[idx].dur);
+  progEl.style.width=(t/TOTAL*100)+"%";
+  timeEl.textContent=fmt(t)+" / "+fmt(TOTAL);
+}
+
+function frame(ts){
+  if(last==null) last=ts;
+  var dt=Math.min(.25,(ts-last)/1000); last=ts;
+  if(playing){ t+=dt; render(); }
+  requestAnimationFrame(frame);
+}
+
+function setPlaying(v){
+  playing=v;
+  ppIcon.innerHTML=v?ICON_PAUSE:ICON_PLAY;
+  ppBtn.setAttribute("aria-label", v?"一時停止":"再生");
+}
+function seekToScene(i){ t=starts[i]; curIdx=-1; if(!playing) setPlaying(true); render(); }
+
+ppBtn.addEventListener("click",function(){
+  if(t>=TOTAL){ t=0; curIdx=-1; }
+  setPlaying(!playing); render();
+});
+document.addEventListener("keydown",function(e){
+  if(e.target.closest("button")&&e.key===" ") return;
+  if(e.key===" "){ e.preventDefault(); ppBtn.click(); }
+  else if(e.key==="ArrowRight"){ e.preventDefault(); seekToScene(Math.min(SCENES.length-1,curIdx+1)); }
+  else if(e.key==="ArrowLeft"){ e.preventDefault(); seekToScene(Math.max(0,curIdx-1)); }
+});
+
+render();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
