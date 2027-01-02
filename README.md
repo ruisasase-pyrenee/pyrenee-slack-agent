@@ -9,7 +9,11 @@ Claudeで動く、Slack上のビジネス壁打ち相手。米国市場開拓と
 
 会話の文脈はメモリ上にあり、再起動すると消えます。
 
-## セットアップ
+## Web版
+
+`web/index.html` はclaude.aiのアーティファクトとして動くチャット画面です。APIキーは不要で、見る人自身のClaudeアカウントで動きます。会社情報と性格はこのファイル内の `COMPANY` と `RULES` にあり、Slack版とは別に更新します。
+
+## Slack版のセットアップ
 
 1. https://api.slack.com/apps で「Create New App」→「From a manifest」を選び、`slack-manifest.yaml` を貼り付ける
 2. 「Install App」でワークスペースに追加し、Bot Token（`xoxb-`）を控える
