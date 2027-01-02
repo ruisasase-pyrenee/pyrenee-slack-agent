@@ -1,128 +1,132 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>Pyrenee AI</title>
-<meta name="claude:search" content="Pyrenee AI: a Japanese and English business sparring partner you chat with, hosted by a white Pyrenean mountain dog in an alpine scene. Starters cover US market entry, mock investor meetings, English emails and decisions. It answers from your company files in Google Drive, Notion and Slack with links, keeps shared company notes, searches the web, briefs you from your calendar and inbox, and keep past conversations. Also known as an internal company assistant, AI chat or business copilot.">
+<meta name="claude:search" content="Pyrenee AI: a Japanese and English work assistant you chat with. Clean white or black page with rounded tiles, blue buttons and a white Pyrenean dog in a glass circle. Starters cover briefings, meetings, investors and the US market. It answers from your company files in Google Drive, Notion and Slack with links, keeps shared company notes, searches the web, briefs you from your calendar and inbox, and keeps past conversations. Also known as an internal company assistant, AI chat or business copilot.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1b33);--ink:light-dark(#10233f,#eef5ff);--soft:light-dark(#4b607c,#a9bddb);--side:light-dark(#1d4f91,#081427);--line:light-dark(#c9d9ea,#2a4163);--mine:light-dark(#1d4f91,#2f6fc0);--panel:light-dark(#fff,#14294a);--red:#d93025;--link:light-dark(#155cb8,#8fc4ff);
---sky1:light-dark(#3f97dc,#0c1b3d);--sky2:light-dark(#bfe6fa,#3b5fa0);--far:light-dark(#7fb2dd,#33558f);--mid:light-dark(#3f78b8,#22406f);--snow:light-dark(#fff,#c9dcf5);--grass:light-dark(#3f9a55,#1d5140);--grass2:light-dark(#2f7f45,#153d33)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#a1a1a6);--tile:light-dark(#f5f5f7,#1c1c1e);--over:light-dark(#e8e8ed,#2c2c2e);--line:light-dark(#d2d2d7,#38383a);--panel:light-dark(#fff,#1c1c1e);--glass:light-dark(#ffffffc7,#000000b8);--blue:#0071e3;--link:light-dark(#0066cc,#2997ff);--red:light-dark(#d70015,#ff6961)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.75 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;overflow:hidden;display:grid;grid-template:minmax(0,1fr)/260px minmax(0,1fr)}
-button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
-:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;display:grid;grid-template:minmax(0,1fr)/272px minmax(0,1fr)}
+button,textarea,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid light-dark(#0071e399,#2997ffb3);outline-offset:2px}
 [hidden]{display:none!important}
-aside{background:var(--side);color:#fff;display:flex;flex-direction:column;padding:12px;overflow:hidden}
-aside>button{background:#fff;color:#1d4f91;border-radius:12px;font-weight:700}
-aside h2{font-size:14px;margin:20px 8px 4px;color:#cfe2f7}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+aside{background:var(--tile);display:flex;flex-direction:column;padding:12px 10px;overflow:hidden}
+aside>button{display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:10px;font-size:15px;text-align:left}aside>button .i{color:var(--link)}
+aside>button:hover,#list li:hover{background:var(--over)}
+aside h2{font-size:13px;font-weight:600;margin:22px 12px 4px;color:var(--soft)}
 #list{flex:1;overflow-y:auto;list-style:none;margin:0;padding:0}
-#list li{display:flex;border-radius:10px}#list li[aria-current]{background:#ffffff2b}
-#list button:first-child{flex:1;text-align:left;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#list .del{padding:0 10px;font-size:13px;color:#cfe2f7;flex:none}
-#list .sure{color:#fff;background:var(--red);border-radius:10px}
-#store{font-size:13px;line-height:1.5;color:#cfe2f7;margin:10px 8px 4px}
-main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;position:relative}
-header{display:flex;align-items:center;gap:8px;padding:4px 16px;border-bottom:1px solid var(--line)}
-header h1{font-size:17px;font-weight:900;margin:0;flex:1}
-#menu{display:none;font-weight:700;padding:0 8px}
-#view{overflow-y:auto;position:relative}
-#home{min-height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
-#scene{position:absolute;inset:0;width:100%;height:100%}
-#hello{position:relative;padding:clamp(20px,4vw,44px) clamp(16px,5vw,56px) 0;max-width:620px;color:light-dark(#0b2447,#fff)}
-#hello h2{font-size:clamp(30px,5vw,46px);line-height:1.2;font-weight:900;margin:0 0 8px}
-#hello p{margin:0;font-weight:700}
-#stage{position:relative;flex:1;min-height:170px;margin-top:-70px;display:flex;justify-content:flex-end;align-items:flex-end;padding-right:clamp(0px,5vw,56px);pointer-events:none}
-#dog{height:100%;max-height:400px;min-height:170px;width:min(62%,430px);position:absolute;bottom:0}
-#starts{position:relative;padding:16px clamp(16px,5vw,56px) 20px;background:var(--grass2);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#starts button{background:var(--panel);border-radius:14px;padding:10px 14px;text-align:left;line-height:1.45;font-weight:700}
-#starts small{display:block;font-size:13px;font-weight:500;color:var(--soft)}
-#starts button:hover{background:light-dark(#e8f3ff,#1d3a66)}
-#log{max-width:800px;margin:0 auto;padding:24px 16px 32px}
-.me{margin:20px 0 20px auto;width:fit-content;max-width:85%;background:var(--mine);color:#fff;border-radius:18px 18px 4px 18px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
-.ai{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;margin:20px 0}
-.ai>svg{width:44px;height:44px;border-radius:50%;background:var(--sky1)}
-.ai .body{overflow-wrap:anywhere;max-width:42em}
-.body>:first-child{margin-top:0}.body p{margin:.7em 0}.body h3{font-size:18px;font-weight:900;margin:1.2em 0 .3em}.body ul,.body ol{padding-left:1.4em;margin:.5em 0}.body strong{font-weight:900}
-.body pre{overflow-x:auto;background:light-dark(#eaf3fc,#0a1629);padding:12px;border-radius:10px;white-space:pre-wrap}
-a{color:var(--link)}
-.src{font-size:14px;margin:12px 0 0;padding-left:1.3em}
-.acts{display:flex;gap:4px;margin-left:-10px}.acts button{font-size:14px;padding:0 10px;color:var(--soft)}.acts button:hover{color:var(--ink)}
-.err{color:light-dark(#b3261e,#ff9d94);font-weight:700}
-form{padding:10px 16px max(12px,env(safe-area-inset-bottom));max-width:832px;width:100%;margin:0 auto}
-#box{border:2px solid var(--line);border-radius:18px;background:var(--panel);padding:8px 8px 8px 16px}
-#box:focus-within{border-color:#3f97dc}
-textarea{width:100%;border:0;background:none;resize:none;outline:0!important;font-size:16px;line-height:1.6;max-height:180px;padding:6px 0;display:block}
-textarea::placeholder{color:var(--soft)}
-#bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-#bar .t{font-size:14px;border:1px solid var(--line);border-radius:22px;padding:0 14px;color:var(--soft)}
-#bar .t[aria-pressed=true]{background:light-dark(#dcecff,#27518a);border-color:#3f97dc;color:var(--ink);font-weight:700}
-#send,#stop{margin-left:auto;background:var(--red);color:#fff;font-weight:700;border-radius:22px;padding:0 22px}
-#send:disabled{opacity:.45;cursor:default}#stop{background:var(--mine)}
-#tip{font-size:13px;color:var(--soft);margin:6px 4px 0;line-height:1.5}
-aside>#memo{background:none;color:#fff;border:1px solid #ffffff66;margin-top:8px}
-dialog{border:0;border-radius:18px;padding:0;width:min(680px,calc(100vw - 24px));max-height:min(86dvh,800px);background:var(--panel);color:var(--ink)}
-dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0008}
-dialog>div{padding:14px 20px 0;display:flex;align-items:center;gap:8px}dialog h2{font-size:20px;font-weight:900;margin:0;flex:1}
-dialog>p{margin:0;padding:0 20px 10px;font-size:14px;color:var(--soft);line-height:1.6}
-#facts{overflow-y:auto;flex:1;min-height:80px;list-style:none;margin:0;padding:0 20px;border-block:1px solid var(--line)}
-#facts li{padding:12px 0;border-bottom:1px solid var(--line)}#facts li:last-child{border:0}
-#facts h3{font-size:16px;margin:0;font-weight:900}#facts p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.65}#facts small{font-size:13px;color:var(--soft)}
-#ff{max-width:none;padding:12px 20px 16px;display:grid;gap:8px}#ff input,#ff textarea{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font:inherit;font-size:16px;color:inherit;width:100%}#ff textarea{height:76px}
-#ff div{display:flex;gap:8px;align-items:center}#ff output{flex:1;font-size:14px;color:var(--soft)}#ff .ok{background:var(--red);color:#fff;font-weight:700;border-radius:22px;padding:0 20px}
+#list li{display:flex;border-radius:10px;font-size:15px}#list li[aria-current]{background:light-dark(#dcdce1,#3a3a3c)}
+#list button:first-child{flex:1;text-align:left;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list .del{padding:0 12px;font-size:13px;color:var(--soft);flex:none}#list .sure{color:var(--red);font-weight:600}
+#store{font-size:13px;line-height:1.5;color:var(--soft);margin:10px 12px 4px}
+main{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%;position:relative}
+header{position:absolute;inset:0 0 auto;z-index:1;height:52px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 8px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+header h1{font-size:16px;font-weight:600;margin:0;grid-column:2}
+#menu{display:none;justify-self:start;align-items:center;gap:6px;color:var(--link);padding:0 8px;font-size:15px;grid-row:1}
+#view{overflow-y:auto;padding-top:52px}
+#home{max-width:1000px;margin:0 auto;padding:clamp(4px,1.5vh,20px) 24px 28px;text-align:center}
+#dog{display:block;width:clamp(150px,27vh,250px);margin:0 auto 4px;overflow:visible}
+#home h2{font:600 clamp(32px,5vw,52px)/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Display","Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:-.02em;font-feature-settings:"palt";margin:0 0 10px}
+#home>p{font-size:clamp(17px,2vw,21px);line-height:1.5;color:var(--soft);margin:0 0 28px}
+#starts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:left}
+#starts button{background:var(--tile);border-radius:18px;padding:14px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;font-weight:600;font-size:15px;line-height:1.4;text-align:left;transition:background .2s}
+#starts button:hover{background:var(--over)}
+#starts i{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff}#starts .i{width:22px;height:22px}
+#starts small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+#log{max-width:780px;margin:0 auto;padding:16px 20px 32px}
+.me{margin:24px 0 24px auto;width:fit-content;max-width:82%;background:var(--blue);color:#fff;border-radius:20px;padding:9px 16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;margin:24px 0}
+.ai>svg{width:36px;height:36px;border-radius:50%;background:linear-gradient(#8fd0ff,#2d8ceb)}
+.ai .body{overflow-wrap:anywhere;max-width:42em;padding-top:4px}
+.body>:first-child{margin-top:0}.body p{margin:.75em 0}.body h3{font-size:19px;line-height:1.4;font-weight:600;letter-spacing:-.01em;margin:1.4em 0 .3em}.body ul,.body ol{padding-left:1.4em;margin:.5em 0}.body li{margin:.25em 0}.body strong{font-weight:600}
+.body pre{overflow-x:auto;background:var(--tile);padding:14px 16px;border-radius:14px;white-space:pre-wrap}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+.src{font-size:14px;margin:16px 0 4px;padding:6px 16px;list-style:none;background:var(--tile);border-radius:14px}.src li{padding:7px 0}.src li+li{border-top:1px solid var(--line)}
+.acts{display:flex;gap:4px;margin-left:-10px}.acts button{font-size:14px;padding:0 10px;color:var(--link)}
+.err{color:var(--red)}
+form{padding:6px 20px max(14px,env(safe-area-inset-bottom));max-width:820px;width:100%;margin:0 auto}
+#box{border:1px solid var(--line);border-radius:26px;background:var(--panel);padding:8px 8px 8px 18px;box-shadow:0 4px 24px light-dark(#0000000f,#0000)}
+#box:focus-within{border-color:var(--link)}
+#q{width:100%;border:0;background:none;resize:none;outline:0;font-size:17px;line-height:1.5;max-height:180px;padding:6px 0;display:block}
+::placeholder{color:var(--soft);opacity:1}
+#bar{display:flex;gap:4px;align-items:center;margin-left:-8px}
+#bar .t{font-size:14px;border-radius:22px;padding:0 13px;color:var(--soft)}#bar .t:hover{background:var(--tile)}
+#bar .t[aria-pressed=true]{background:light-dark(#e8f2fd,#0a3561);color:light-dark(#0062c4,#8ec8ff);font-weight:600}
+#send,#stop{margin-left:auto;background:var(--blue);color:#fff;border-radius:50%;width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0}#send .i{stroke-width:2.2}
+#send:hover:enabled{background:#0077ed}#send:disabled{background:var(--over);color:var(--soft);cursor:default}#stop{background:var(--ink);color:var(--bg)}
+#tip{font-size:13px;color:var(--soft);margin:6px 4px 0;line-height:1.5;text-align:center}
+dialog{border:0;border-radius:22px;padding:0;width:min(640px,calc(100vw - 24px));max-height:min(86dvh,800px);background:var(--panel);color:var(--ink);box-shadow:0 20px 70px #0005}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0006}
+dialog>div{padding:16px 24px 0;display:flex;align-items:center}dialog h2{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0;flex:1}#dx{color:var(--link);padding:0 4px;font-weight:600}
+dialog>p{margin:0;padding:0 24px 14px;font-size:14px;color:var(--soft);line-height:1.6}
+#facts{overflow-y:auto;flex:1;min-height:80px;list-style:none;margin:0;padding:0 24px;border-block:1px solid var(--line)}
+#facts li{padding:14px 0 6px;border-bottom:1px solid var(--line)}#facts li:last-child{border:0}
+#facts h3{font-size:16px;margin:0;font-weight:600}#facts p{margin:2px 0 4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}#facts small{font-size:13px;color:var(--soft)}
+#ff{max-width:none;padding:14px 24px 18px;display:grid;gap:8px}#ff input,#ff textarea{border:0;border-radius:12px;padding:10px 14px;background:light-dark(#f5f5f7,#2c2c2e);font-size:16px;width:100%}#ff textarea{height:76px}
+#ff div{display:flex;gap:8px;align-items:center}#ff output{flex:1;font-size:14px;color:var(--soft)}#ff .ok{background:var(--blue);color:#fff;border-radius:22px;padding:0 22px}#fc{color:var(--link)}
 #veil{display:none}
 .eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
-.busy .ai:last-child>svg{animation:tilt 2.4s ease-in-out infinite}
+.busy .ai:last-child>svg{animation:breathe 1.8s ease-in-out infinite}
 @keyframes blink{0%,95%,100%{transform:none}97%{transform:scaleY(.1)}}
-@keyframes tilt{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
-@media(max-width:860px){body{grid-template:minmax(0,1fr)/minmax(0,1fr)}#menu{display:block}aside{position:fixed;inset:0 auto 0 0;width:min(300px,84vw);z-index:3;transform:translateX(-101%);visibility:hidden}.open aside{transform:none;visibility:visible}.open #veil{display:block;position:fixed;inset:0;background:#0008;z-index:2}#starts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#starts button{padding:8px 12px}}
-@media(max-width:520px){#stage{margin-top:-20px}#dog{width:74%}#starts button{font-size:15px}#starts small{display:none}.ai{grid-template-columns:32px minmax(0,1fr);gap:8px}.ai>svg{width:32px;height:32px}#bar .t{padding:0 10px}#send,#stop{padding:0 16px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@keyframes breathe{50%{transform:scale(1.12)}}
+@media(max-width:860px){body{grid-template:minmax(0,1fr)/minmax(0,1fr)}#menu{display:flex}aside{position:fixed;inset:0 auto 0 0;width:min(300px,84vw);z-index:3;transform:translateX(-101%);visibility:hidden;transition:transform .3s,visibility .3s}.open aside{transform:none;visibility:visible}.open #veil{display:block;position:fixed;inset:0;background:#0006;z-index:2}#starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#home{padding-inline:16px}#dog{width:clamp(120px,20vh,170px)}#home>p{margin-bottom:20px}#starts{gap:8px}#starts button{padding:10px 8px;gap:8px;grid-template-columns:32px minmax(0,1fr);border-radius:14px;font-size:13px;text-wrap:balance}#starts i{width:32px;height:32px;border-radius:8px}#starts .i{width:18px;height:18px}#starts small{display:none}form{padding-inline:12px}.ai{grid-template-columns:30px minmax(0,1fr);gap:10px}.ai>svg{width:30px;height:30px}#bar{gap:0}#bar .t{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="fur" cx=".36" cy=".26" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f6f8fb"/><stop offset="1" stop-color="#b9c8da"/></radialGradient>
+<linearGradient id="ear" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#f3dfba"/><stop offset="1" stop-color="#c79f68"/></linearGradient>
+<radialGradient id="muz" cx=".42" cy=".25" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe7f0"/></radialGradient>
+<radialGradient id="nose" cx=".38" cy=".2" r=".9"><stop offset="0" stop-color="#6a5d5a"/><stop offset=".45" stop-color="#2b2322"/><stop offset="1" stop-color="#0d0a0a"/></radialGradient>
+<radialGradient id="iris" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#7a4a28"/><stop offset="1" stop-color="#1a100b"/></radialGradient>
+<linearGradient id="ton" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9606c"/><stop offset="1" stop-color="#ff9fa6"/></linearGradient>
 <symbol id="head" viewBox="0 0 200 200">
-<path d="M48 62C22 62 10 96 14 128c2 20 14 30 26 24 14-8 22-40 24-66Z" fill="#ecd3a6"/><path d="M152 62c26 0 38 34 34 66-2 20-14 30-26 24-14-8-22-40-24-66Z" fill="#dcbf8d"/>
-<path d="M100 26c-16-6-44 2-54 28-8 20-6 44 0 62 2 14 10 28 20 36 8 14 20 22 34 22s26-8 34-22c10-8 18-22 20-36 6-18 8-42 0-62-10-26-38-34-54-28Z" fill="#fff"/>
-<path d="M118 27c20 2 30 14 36 27 8 20 6 44 0 62-2 14-10 28-20 36-8 14-20 22-34 22 22-16 36-50 36-88 0-26-6-46-18-59Z" fill="#dbe8f5"/>
-<path d="M56 62c8-12 22-16 32-10-4 16-14 26-30 26Z" fill="#f4e5c8"/><path d="M144 62c-8-12-22-16-32-10 4 16 14 26 30 26Z" fill="#ecd9b8"/>
-<g class="eye"><ellipse cx="72" cy="88" rx="8" ry="9" fill="#2a1c14"/><circle cx="75" cy="85" r="2.6" fill="#fff"/></g><g class="eye"><ellipse cx="128" cy="88" rx="8" ry="9" fill="#2a1c14"/><circle cx="131" cy="85" r="2.6" fill="#fff"/></g>
-<path d="M90 141q10 8 20 0v12q0 13-10 13t-10-13Z" fill="#f08a8a"/>
-<path d="M100 126v12M100 138c-6 10-20 10-26 1M100 138c6 10 20 10 26 1" fill="none" stroke="#2a1c14" stroke-width="4" stroke-linecap="round"/>
-<path d="M84 112c0-9 32-9 32 0 0 8-9 16-16 16s-16-8-16-16Z" fill="#1c1512"/><path d="M91 110q6-4 12-2" stroke="#6b5c55" stroke-width="3" fill="none" stroke-linecap="round"/>
-</symbol></defs></svg>
+<path d="M52 56C26 54 10 92 14 126c2 20 14 30 26 24 14-8 24-42 24-70Z" fill="url(#ear)"/><path d="M148 56c26-2 42 36 38 70-2 20-14 30-26 24-14-8-24-42-24-70Z" fill="url(#ear)"/>
+<path d="M100 24c-20-5-46 5-55 30-7 20-6 42 0 60 3 15 11 29 21 37 9 13 20 21 34 21s25-8 34-21c10-8 18-22 21-37 6-18 7-40 0-60-9-25-35-35-55-30Z" fill="url(#fur)"/>
+<path d="M55 64c6-14 21-19 32-12-2 17-14 28-31 28-3-4-3-10-1-16ZM145 64c-6-14-21-19-32-12 2 17 14 28 31 28 3-4 3-10 1-16Z" fill="#ecd6ae" opacity=".55"/>
+<path d="M90 141q10 7 20 0v13q0 13-10 13t-10-13Z" fill="url(#ton)"/>
+<path d="M100 104c-20 0-34 11-34 25 0 12 10 19 21 18 6 0 10-3 13-7 3 4 7 7 13 7 11 1 21-6 21-18 0-14-14-25-34-25Z" fill="url(#muz)"/>
+<path d="M100 127v12M100 140c-5 8-17 9-24 2M100 140c5 8 17 9 24 2" fill="none" stroke="#4a3a35" stroke-width="2.6" stroke-linecap="round"/>
+<g class="eye"><ellipse cx="72" cy="90" rx="9" ry="10" fill="url(#iris)"/><circle cx="69" cy="86" r="3" fill="#fff"/></g><g class="eye"><ellipse cx="128" cy="90" rx="9" ry="10" fill="url(#iris)"/><circle cx="125" cy="86" r="3" fill="#fff"/></g>
+<path d="M82 112c0-10 36-10 36 0 0 8-10 17-18 17s-18-9-18-17Z" fill="url(#nose)"/>
+</symbol>
+<g id="i-new"><path d="M12 5v14M5 12h14"/></g><g id="i-memo"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></g><g id="i-list"><path d="M4 7h16M4 12h16M4 17h10"/></g><g id="i-up"><path d="M12 19V5M6 11l6-6 6 6"/></g>
+<g id="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></g>
+<g id="i-pulse"><path d="M4 18V12M9.3 18V6M14.7 18v-8M20 18V4"/></g><g id="i-check"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></g><g id="i-doc"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></g>
+<g id="i-talk"><path d="M4 5h16v11H11l-4 4v-4H4z"/></g><g id="i-pin"><path d="M12 21s7-6 7-11.5a7 7 0 0 0-14 0C5 15 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></g><g id="i-mail"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></g>
+<g id="i-mic"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3"/></g><g id="i-fork"><path d="M12 21v-7M12 14 5 7M12 14l7-7M5 12V7h5M19 12V7h-5"/></g>
+</defs></svg>
 
-<aside id="side" aria-label="会話一覧"><button id="new" type="button">新しい会話</button><button id="memo" type="button" hidden>会社メモ</button><h2>これまでの会話</h2><ul id="list"></ul><p id="store">会話を読み込んでいます…</p></aside>
+<aside id="side" aria-label="会話一覧"><button id="new" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-new"/></svg>新しい会話</button><button id="memo" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-memo"/></svg>会社メモ</button><h2>これまでの会話</h2><ul id="list"></ul><p id="store">会話を読み込んでいます…</p></aside>
 <div id="veil"></div>
 <dialog id="dlg" aria-labelledby="dt"><div><h2 id="dt">会社メモ</h2><button id="dx" type="button">閉じる</button></div>
 <p>Pyrenee AIが答えるときに必ず読むメモです。このページを開ける人全員が読めます。パスワードや個人情報は書かないでください。</p>
 <ul id="facts"></ul>
 <form id="ff"><input id="ft" required maxlength="60" placeholder="見出し（例: 発売時期）" aria-label="見出し"><textarea id="fb" required maxlength="2000" placeholder="内容" aria-label="内容"></textarea><input id="fs" maxlength="120" placeholder="出典と日付（例: 12/20 定例）" aria-label="出典と日付"><div><output id="fo"></output><button id="fc" type="button" hidden>やめる</button><button class="ok">保存</button></div></form></dialog>
 <main>
-<header><button id="menu" type="button" aria-controls="side">会話一覧</button><h1>Pyrenee AI</h1></header>
+<header><button id="menu" type="button" aria-controls="side"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-list"/></svg>会話一覧</button><h1>Pyrenee AI</h1></header>
 <div id="view">
 <section id="home">
-<svg id="scene" viewBox="0 0 1000 700" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky2)"/><stop offset=".1" style="stop-color:var(--sky2)"/><stop offset=".75" style="stop-color:var(--sky1)"/></linearGradient></defs>
-<rect width="1000" height="700" fill="url(#sky)"/>
-<g transform="translate(0 -40)"><path d="M0 470 120 350l70 50 130-150 110 130 80-60 130 150 130-190 120 130 110-90v390H0Z" fill="var(--far)"/>
-<path d="m320 250 50 59-26 12-22-18-30 26-22-20ZM770 280l50 54-28 10-24-16-26 26-20-16Z" fill="var(--snow)"/>
-<path d="M0 560 170 400l120 110 120-90 170 140 190-120 230 130v170H0Z" fill="var(--mid)"/>
-<path d="m170 400 47 43-25 8-22-16-28 18-20-6ZM410 420l44 36-26 6-18-12-22 14-22-10Z" fill="var(--snow)"/>
-</g><g transform="translate(0 -130)"><path d="M0 590q250-70 520-20t480-30v160H0Z" fill="var(--grass)"/><path d="M0 650q300-50 600-10t400-20v300H0Z" fill="var(--grass2)"/></g>
-</svg>
-<div id="hello"><h2>さあ、何から<br>前に進めますか？</h2><p>社内資料を調べて、出典つきで答えます。</p></div>
-<div id="stage"><svg id="dog" viewBox="590 245 380 355" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><defs><clipPath id="bd"><path id="bp" d="M640 700c-22-96 0-190 64-226 40-22 112-22 152 0 64 36 86 130 64 226Z"/></clipPath></defs>
-<use href="#bp" fill="#fff"/><g clip-path="url(#bd)"><path d="M830 440h130v270H800c50-80 60-180 30-270Z" fill="#dbe8f5"/><path d="M716 560q16 26 32 0 16 30 34 0 16 30 34 0 16 26 32 0M730 610q16 24 32 0 18 28 36 0 16 24 34 0" fill="none" stroke="#c3d6ea" stroke-width="5" stroke-linecap="round"/></g>
-<path d="M688 494q92 56 184 0l6 26q-98 60-196 0Z" fill="#d93025"/><circle cx="780" cy="548" r="16" fill="#ffc53d"/><circle cx="780" cy="548" r="8" fill="#e09a10"/>
-<use href="#head" x="640" y="250" width="280" height="280"/>
-</svg></div>
+<svg id="dog" viewBox="0 0 300 312" aria-hidden="true"><defs>
+<linearGradient id="g1" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#b5e3ff"/><stop offset=".5" stop-color="#58b0fb"/><stop offset="1" stop-color="#1767d2"/></linearGradient>
+<linearGradient id="g2" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fbfbfd"/><stop offset=".45" stop-color="#a9adb5"/><stop offset=".6" stop-color="#eceef1"/><stop offset="1" stop-color="#7d828b"/></linearGradient>
+<linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="g4"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a4d"/><stop offset="1" stop-color="#b9121b"/></linearGradient>
+<clipPath id="lens"><circle cx="150" cy="146" r="131"/></clipPath></defs>
+<ellipse cx="150" cy="292" rx="110" ry="17" fill="url(#g4)"/><circle cx="150" cy="146" r="142" fill="url(#g2)"/><circle cx="150" cy="146" r="137" fill="#101114"/>
+<g clip-path="url(#lens)"><rect width="300" height="300" fill="url(#g1)"/><path d="M48 300c0-64 36-98 102-98s102 34 102 98Z" fill="url(#fur)"/><path d="M84 222q66 40 132 0l6 20q-72 44-144 0Z" fill="url(#g5)"/><circle cx="150" cy="262" r="11" fill="#ffd25e"/><use href="#head" x="42" y="30" width="216" height="216"/><path d="M24 104C38 46 90 18 150 18s112 28 126 86c-36-32-80-44-126-44S60 72 24 104Z" fill="url(#g3)" opacity=".55"/></g></svg>
+<h2>さあ、何から進めますか。</h2><p>社内資料を調べて、出典つきで答えます。</p>
 <div id="starts"></div>
 </section>
 <section id="log" hidden aria-live="off"></section>
 </div>
 <form id="f"><div id="box"><label for="q" style="position:absolute;clip-path:inset(50%)">メッセージ</label><textarea id="q" rows="1" placeholder="相談したいことを書いてください"></textarea>
-<div id="bar"><button class="t" id="docs" type="button" aria-pressed="false" hidden>社内資料</button><button class="t" id="web" type="button" aria-pressed="false" hidden>Web検索</button><button class="t" id="deep" type="button" aria-pressed="false">じっくり考える</button><button id="send" disabled>送信</button><button id="stop" type="button" hidden>止める</button></div></div>
+<div id="bar"><button class="t" id="docs" type="button" aria-pressed="false" hidden>社内資料</button><button class="t" id="web" type="button" aria-pressed="false" hidden>Web検索</button><button class="t" id="deep" type="button" aria-pressed="false">じっくり考える</button><button id="send" aria-label="送信" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg></button><button id="stop" type="button" aria-label="止める" hidden><svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" fill="currentColor"/></svg></button></div></div>
 <p id="tip" role="status"></p></form>
 </main>
 <script type="module">
@@ -296,7 +300,9 @@ async function brief(again){
 <calendar 範囲="今日から7日間">${ev?JSON.stringify(ev)+(c.value.nextPageToken?'（ほかにも予定あり）':''):'取得できませんでした'}</calendar>
 <unread_mail 範囲="直近3日の未読">${ml?JSON.stringify(ml)+(m.value.nextPageToken?'（ほかにも未読あり）':''):'取得できませんでした'}</unread_mail>`)}
 
-$('starts').append(...STARTS.map(([a,b,p,d])=>el('button',{type:'button',onclick:()=>p?say(p,d):brief()},a,el('small',{textContent:b}))));
+const ICONS=[['sun','#ff9500,#ff7a00'],['pulse','#34aadc,#0071e3'],['check','#30b35c,#1f8f45'],['doc','#5e9cf5,#3a66db'],['talk','#3cc065,#218c46'],['pin','#ff6259,#e0281f'],['mail','#3fa9f5,#0a6fe0'],['mic','#ff5e7e,#dd2452'],['fork','#8e8e93,#636366']];
+const icon=n=>{const t=el('template');t.innerHTML=`<i style="background:linear-gradient(${ICONS[n][1]})"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${ICONS[n][0]}"/></svg></i>`;return t.content.firstChild};
+$('starts').append(...STARTS.map(([a,b,p,d],n)=>el('button',{type:'button',onclick:()=>p?say(p,d):brief()},icon(n),el('span',{},a,el('small',{textContent:b})))));
 const q=$('q'),fit=()=>{q.style.height='auto';q.style.height=q.scrollHeight+'px';$('send').disabled=!q.value.trim()};
 q.oninput=fit;
 q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('f').requestSubmit()}};
